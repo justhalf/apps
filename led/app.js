@@ -2,6 +2,7 @@
 'use strict';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),copy=x=>JSON.parse(JSON.stringify(x)),clamp=(x,l=0,h=100)=>Math.min(h,Math.max(l,x)),id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const paths={
+shrink:'M9 4v5H4m11-5v5h5M4 15h5v5m11-5h-5v5',
 history:'M3 11a9 9 0 1 1 2.4 7M3 4v7h6M12 7v5l3 2',gear:'M10 2h4l.6 2.5 2.2.9 2.3-1.2 2.7 2.7-1.2 2.3.9 2.2 2.2.5v3.4l-2.4.7-.9 2.1 1.1 2.1-2.7 2.7-2.2-1.2-2.1.8-.6 2.4h-3.8l-.7-2.4-2.1-.8-2.2 1.2-2.7-2.7 1.2-2.1L2.7 16l-2.4-.6V12l2.4-.6.9-2.2-1.2-2.3 2.7-2.7 2.2 1.2 2.1-.9Z M16 13.5a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
 home:'M3 10 12 3l9 7v10H3ZM9 20v-7h6v7',close:'M6 6l12 12M6 18 18 6',plus:'M12 4v16M4 12h16',minus:'M4 12h16',left:'M20 12H4m6-6-6 6 6 6',right:'M4 12h16m-6-6 6 6-6 6',up:'M12 20V4m-6 6 6-6 6 6',down:'M12 4v16m-6-6 6 6 6-6',bounce:'M3 12h18m-5-5 5 5-5 5M8 7l-5 5 5 5',still:'M4 5v14m16-14v14M8 9h8m-8 6h8',caret:'m9 6 6 6-6 6',drop:'m6 9 6 6 6-6',back:'m15 6-6 6 6 6',plusbox:'M5 4h14q2 0 2 2v13q0 2-2 2H5q-2 0-2-2V6q0-2 2-2ZM8 12.5h8M12 8.5v8',screen:'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',pause:'M8 5v14m8-14v14',play:'m6 4 13 8-13 8Z',swap:'M3 8h17l-4-4M21 16H4l4 4',save:'M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1Z',folder:'M3 19V5h7l2 3h9v11H3ZM3 11h18',sliders:'M3 7h4m4 0h10M3 17h10m4 0h4M7 5v4h4V5ZM13 15v4h4v-4Z',type:'M4 7V4h16v3M12 4v16M8 20h8',layers:'m2 7 10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5',enter:'M20 5v10H4m6-6-6 6 6 6',share:'M9 7l3-4 3 4M12 3v12M7 10H4v11h16V10h-3',download:'M12 3v12M7 10l5 5 5-5M4 15v5h16v-5',dots:'M5 12h.1M12 12h.1m6.9 0h.1',star:'m12 2 3.1 6.6 7 .8-5.2 5L18 22l-6-3.7L5.6 22l1.5-7.6-5.2-5 7-.8Z',edit:'m4 15 12-12 5 5-12 12-6 1Zm9-9 5 5',copy:'M4 16V3h12M8 8h13v13H8Z',trash:'M3 6h18m-15 0 1 15h10l1-15M9 6V3h6v3m-5 4v7m4-7v7',tick:'m4 13 5 5L20 6',restart:'M3 11a9 9 0 1 1 2 7M3 4v7h6',lock:'M5 10h14v11H5Zm3 0V7a4 4 0 0 1 8 0v3M12 14v3',unlock:'M5 10h14v11H5Zm3 0V7a4 4 0 0 1 8 0M12 14v3',next:'m5 5 11 7-11 7Zm14 0v14',prev:'m19 5-11 7 11 7ZM5 5v14',sun:'M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4.2 4.2l1.5 1.5m12.6 12.6 1.5 1.5M4.2 19.8l1.5-1.5M18.3 5.7l1.5-1.5',speed:'M4 19a10 10 0 1 1 16 0H4ZM12 14l5-6',palette:'M13 2A10 10 0 1 0 12 22c4 0-.6-5.4 3-6 5 0 7-1 7-5a9 9 0 0 0-9-9M6 13h.2M8 8h.2M13 6h.2M17 10h.2',list:'M3 5h18M3 12h10M3 19h10m4-8 5 4-5 4Z',phone:'M5 2h14v20H5Zm5 17h4',pin:'m8 3 13 13m-12-12-3 7-3 2 8 8 2-3 7-3M7 17l-5 5',info:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 11v6m0-10v.3',rotate:'M4 9 10 3l10 10-6 6ZM3 14v6h6m12-10V4h-5'};
 function icon(n,s=21,fill=false){return '<svg width="'+s+'" height="'+s+'" viewBox="'+(n==='gear'?'-2 -1 28 28':'0 0 24 24')+'" aria-hidden="true" fill="'+(fill||n==='play'?'currentColor':'none')+'" stroke="currentColor" stroke-width="'+(n==='dots'?4:n==='pause'?3.4:1.85)+'" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[n]+'"/></svg>'}
@@ -9,7 +10,7 @@ function btn(act,label,cls='',arg='',tip='',extra=''){return '<button type="butt
 const ib=(a,n,t,arg='',s=21,cls='')=>btn(a,icon(n,s),'ico '+cls,arg,t),tail='<span class="tail">'+icon('caret',17)+'</span>',menu=(a,i,l,t='',v='',cl='')=>btn(a,icon(i,20)+'<span>'+esc(l)+(t?'<small>'+esc(t)+'</small>':'')+'</span>'+tail,'menuitem '+cl,v);
 function gridPic(rows,s=24,r=1){let html='';rows.forEach((row,y)=>[...row].forEach((v,x)=>{if(v==='1')html+='<rect x="'+(x*4+.5)+'" y="'+(y*4+.5)+'" width="3.15" height="3.15" rx="'+r+'" fill="currentColor"/>'}));return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 '+(rows[0].length*4)+' '+(rows.length*4)+'" aria-hidden="true">'+html+'</svg>'}
 const base={text:'HELLO!',style:'dots',fg:'#FFBB3B',fg2:'#FD4E81',bg:'#060708',bg2:'#202040',paint:'solid',bgGradient:false,angle:0,parts:[],font:'condensed',bold:true,italic:false,outline:0,outlineColor:'#FFFFFF',hollow:false,spacing:1,leading:10,align:'center',rtl:'auto',size:60,autoSize:false,dot:5,gap:23,unlit:true,glow:35,dir:'left',speed:30,loopGap:15,delay:0,once:false,mirror:false,rotate:false,effect:'none',interval:1.5};
-const VERSION='1.0.3';
+const VERSION='1.0.4';
 const rootURL=new URL('./',location.href);
 const STORE='led-banner:v1:'+rootURL.pathname;
 const defaults={draft:copy(base),demo:true,pref:{orientation:'landscape',bright:100,awake:true,startup:'editor',favourite:'',repeat:true,autoAdvance:true},items:[],history:[],queue:[],styles:[]};
@@ -276,7 +277,7 @@ function paintSheet(keep=true){
  break;
  case 'guide':
  title='Gesture guide';content=[
- ['Tap the banner','Show or hide controls. They disappear after three seconds.'],['Swipe up or down','Adjust brightness on the left and speed on the right.'],['Swipe sideways','Switch saved banners or playlist entries. Turn off Auto-advance to keep a banner playing until you swipe.'],['Pinch','Resize the text.'],['Drag while paused','Move the text along its scroll direction.'],['Hold to unlock','Touch and hold for three quarters of a second.'],['Edit text','Enter shows the sign. Shift + Enter or the return button adds a line.'],['Choose a shortcut','Hold a saved banner and choose Use for Show favourite.']].map(([a,b])=>'<p><strong>'+a+'</strong><small>'+b+'</small></p>').join('');break;
+ ['Tap the banner','Show or hide controls. They disappear after three seconds.'],['Exit fullscreen','Use the corners beside the lock to show Android navigation while the banner keeps playing. Edit or Back returns to the editor.'],['Swipe up or down','Adjust brightness on the left and speed on the right.'],['Swipe sideways','Switch saved banners or playlist entries. Turn off Auto-advance to keep a banner playing until you swipe.'],['Pinch','Resize the text.'],['Drag while paused','Move the text along its scroll direction.'],['Hold to unlock','Touch and hold for three quarters of a second.'],['Edit text','Enter shows the sign. Shift + Enter or the return button adds a line.'],['Choose a shortcut','Hold a saved banner and choose Use for Show favourite.']].map(([a,b])=>'<p><strong>'+a+'</strong><small>'+b+'</small></p>').join('');break;
  case 'styles':
  title='Saved styles';content=subtitle('Keep the font, colours and motion for a different message.')+'<div class="combo"><input id="styleName" class="field" aria-label="Style name" maxlength="36" value="'+styles[c.style]+' '+(data.styles.length+1)+'">'+action('saveStyle','Save style')+'</div>'+data.styles.map(x=>'<div class="listRow">'+btn('applyStyle',itemLogo({...x.cfg,text:'A'})+'<span>'+esc(x.name)+'<small>Apply to this message</small></span>','listInfo',x.id)+ib('deleteStyle','trash','Delete style',x.id)+'</div>').join('');break;
  case 'save':
@@ -444,12 +445,16 @@ document.addEventListener('pointermove',e=>{
 },true);
 document.addEventListener('pointercancel',()=>{press=null;suppress=null},true);
 document.addEventListener('pointerup',e=>{
+ // A tap revealing the controls must never click the newly exposed button.
+ if(e.pointerType==='touch'&&(e.target===stage||unlock.contains(e.target))){
+  suppress={x:e.clientX,y:e.clientY};press=null;return
+ }
  if(!press||press.id!==e.pointerId)return;
  const {el,moved}=press;press=null;suppress={x:e.clientX,y:e.clientY};
  if(!moved&&el.isConnected&&el.contains(document.elementFromPoint(e.clientX,e.clientY))){el.click()}
 },true);
 document.addEventListener('touchend',e=>{
- if(suppress&&e.cancelable&&e.changedTouches.length===1&&e.target.closest('button[data-act]'))e.preventDefault()
+ if(suppress&&e.cancelable&&e.changedTouches.length===1&&(e.target===stage||e.target.closest('button[data-act]')))e.preventDefault()
 },{capture:true,passive:false});
 for(const t of ['mousedown','mouseup'])document.addEventListener(t,e=>{
  // The original button can be replaced by a slider before a browser's mouse event.
@@ -531,13 +536,14 @@ document.addEventListener('click',e=>{
  }
 });
 const stage=$('#stage'),player=$('#player'),plane=$('#plane'),transport=$('#transport'),unlock=$('#unlock');
-let engine,paused=false,locked=false,timer,dim=100,orient=0,hudTimer,lockTimer,watcher,wake=null,queue=[],idx=0,playlist=false,remaining=0,stamp=0,seq=0,unlockStart=null,usedFS=false;
+let engine,paused=false,locked=false,timer,dim=100,orient=0,hudTimer,lockTimer,watcher,wake=null,queue=[],idx=0,playlist=false,remaining=0,stamp=0,seq=0,unlockStart=null,backOnExit=false,tapToFill=false;
 unlock.innerHTML=icon('lock',16)+'Hold to unlock';
 function showHud(t,ms=950){clearTimeout(hudTimer);$('#hud').textContent=t;$('#hud').hidden=false;hudTimer=setTimeout(()=>$('#hud').hidden=true,ms)}
 function positionStage(){
  if(!showing)return;
  const w=player.clientWidth,h=player.clientHeight;
  orient=pref.orientation==='landscape'&&h>w?1:pref.orientation==='portrait'&&w>h?-1:0;
+ if(plane.dataset.turn!==String(orient))plane.dataset.turn=orient;
  plane.style.width=orient?h+'px':'100%';plane.style.height=orient?w+'px':'100%';
  plane.style.transformOrigin='0 0';plane.style.transform=orient===1?'translateX('+w+'px) rotate(90deg)':orient===-1?'translateY('+h+'px) rotate(-90deg)':'none';
  if(engine)engine.resize()
@@ -581,34 +587,61 @@ function play(list=false,initial=false){
  showing=true;pre.pause(true);locked=paused=false;dim=pref.bright;player.hidden=false;$('#root').inert=true;
  positionStage();requestAnimationFrame(positionStage);engine=new BannerEngine(stage);changeDim();setBanner();transport.hidden=true;unlock.hidden=true;takeWake();schedule();
  refreshGuard()
- if(!initial&&!appFullscreen())enterFullscreen();
- else if(!appFullscreen()&&player.requestFullscreen)showHud('Tap to enter fullscreen',1800)
+ // A shortcut cannot request fullscreen until its first user gesture.
+ tapToFill=initial&&canFill();
+ if(tapToFill)showHud('Tap to enter fullscreen',1800);
+ else if(canFill())enterFullscreen()
+}
+function canFill(){
+ return !appFullscreen()&&document.fullscreenEnabled!==false&&!!player.requestFullscreen
 }
 async function enterFullscreen(){
  const run=++seq;
- try{if(!document.fullscreenElement&&player.requestFullscreen)await player.requestFullscreen({navigationUI:'hide'});
- if(!showing||run!==seq)return;
- usedFS=!!document.fullscreenElement;
- if(usedFS&&pref.orientation!=='auto'&&screen.orientation?.lock)await screen.orientation.lock(pref.orientation)
- }catch{}positionStage()
+ try{
+  await player.requestFullscreen({navigationUI:'hide'})
+ }catch{
+  if(showing&&run===seq)showHud('Fullscreen unavailable');
+  return
+ }
+ if(!showing||run!==seq||document.fullscreenElement!==player)return;
+ backOnExit=true;
+ if(pref.orientation!=='auto'&&screen.orientation?.lock){
+  try{await screen.orientation.lock(pref.orientation)}catch{}
+ }
 }
-function leave(viaBack=false){
- if(!showing)return;showing=false;seq++;usedFS=false;clearTimeout(timer);clearTimeout(watcher);clearTimeout(lockTimer);clearTimeout(hudTimer);$('#hud').hidden=true;
+async function exitFullscreen(){
+ backOnExit=false;
+ try{screen.orientation?.unlock()}catch{}
+ try{await document.exitFullscreen()}catch{
+  if(showing&&document.fullscreenElement===player){backOnExit=true;showHud('Could not exit fullscreen')}
+ }
+}
+async function leave(viaBack=false){
+ if(!showing)return;showing=false;seq++;backOnExit=false;transport.hidden=unlock.hidden=true;clearTimeout(timer);clearTimeout(watcher);clearTimeout(lockTimer);clearTimeout(hudTimer);$('#hud').hidden=true;
  if(wake){wake.release().catch(()=>{});wake=null}
- if(document.fullscreenElement){try{screen.orientation?.unlock()}catch{}try{document.exitFullscreen().catch(()=>{})}catch{}}
+ // Keep the player over the editor until the normal viewport has returned.
+ if(document.fullscreenElement===player)await exitFullscreen();
  refreshGuard();
  if(homeDraft){const savedDraft=homeDraft;homeDraft=null;
    if(viaBack||playlist||savedDraft.cfg.text!==c.text&&savedDraft.demo===false){setDraft(savedDraft.cfg,savedDraft.id);data.demo=savedDraft.demo;persist()}
  }
- transport.hidden=unlock.hidden=true;locked=false;engine.destroy();engine=null;stage.width=stage.height=1;player.hidden=true;$('#root').inert=false;points.clear();gesture=null;
- previewPause=false;fitMsg();update();pre.resize();pre.reset();if(stale)syncStorage();
+ locked=false;engine.destroy();engine=null;stage.width=stage.height=1;player.hidden=true;$('#root').inert=false;points.clear();gesture=null;
+ previewPause=false;fitMsg();update();resize();pre.reset();if(stale)syncStorage();
+}
+function syncFullscreen(){
+ const button=transport.querySelector('[data-act=fullscreen]');if(!button)return;
+ const full=document.fullscreenElement===player;
+ const label=full?'Exit fullscreen':'Enter fullscreen';
+ button.title=label;button.setAttribute('aria-label',label);
+ button.innerHTML=icon(full?'shrink':'screen')+'<span>'+label+'</span>'
 }
 function updatePlayer(){
  const autoControl=playlist?'<div class="ctrl autoCtrl">'+btn('advanceMode','Auto <span class="miniToggle"></span>','advanceSwitch','','Auto-advance','aria-pressed="'+pref.autoAdvance+'"')+'</div>':'';
- transport.innerHTML='<div class="between"><div class="ctrl">'+btn('exit',icon('back',18)+(homeDraft?' Back':' Edit'))+'</div>'+autoControl+'<div class="ctrl">'+(!appFullscreen()&&!document.fullscreenElement&&player.requestFullscreen?ib('enter','screen','Enter fullscreen'):'')+ib('lock','lock','Lock screen')+'</div></div><div id="bar2">'+
+ transport.innerHTML='<div class="between"><div class="ctrl">'+btn('exit',icon('back',18)+(homeDraft?' Back':' Edit'))+'</div>'+autoControl+'<div class="ctrl">'+(canFill()?btn('fullscreen','','fsButton'):'')+ib('lock','lock','Lock screen')+'</div></div><div id="bar2">'+
  '<div class="ctrl">'+ib('dimmer','minus','Dim')+'<span class="row">'+icon('sun',16)+'&nbsp;'+dim+'</span>'+ib('brighter','plus','Brighten')+'</div>'+
  '<div class="ctrl">'+(queue.length>1?ib('prev','prev','Previous banner'):'')+ib('restart','restart','Restart', '',18)+ib('pauseStage',paused?'play':'pause',paused?'Resume':'Pause','',22,'amber')+(queue.length>1?ib('next','next','Next banner'):'')+'</div>'+
  (c.dir==='still'?'':'<div class="ctrl">'+ib('slower','minus','Slower')+'<span class="row">'+icon('speed',16)+'&nbsp;'+c.speed+'</span>'+ib('faster','plus','Faster')+'</div>')+'</div>';
+ syncFullscreen();
  for(const [action,d] of [['prev',-1],['next',1]]){
   let button=transport.querySelector('[data-act='+action+']');
   if(button)button.disabled=playlistEdge(d)
@@ -621,7 +654,11 @@ function playerAction(a,v){
  if(locked){if(a==='unlock')reveal();return}
  switch(a){
  case 'exit':leave(true);return;
- case 'enter':enterFullscreen();break;
+ case 'fullscreen':
+  // Only the sign resizes. No controls slide under the user's finger.
+  reveal(false);
+  if(document.fullscreenElement===player)exitFullscreen();else enterFullscreen();
+  return;
  case 'advanceMode':
   if(!playlist)return;
   pref.autoAdvance=!pref.autoAdvance;persist();restartTime();schedule();
@@ -665,20 +702,30 @@ stage.onpointermove=e=>{
 stage.onpointerup=e=>{
  if(!gesture||!points.has(e.pointerId))return;points.delete(e.pointerId);if(points.size)return;
  const g=gesture,p=toPos(e);gesture=null;
- if(!g.mode){if(locked)reveal();else{if(!appFullscreen()&&!document.fullscreenElement&&player.requestFullscreen)enterFullscreen();reveal(transport.hidden)}return}
+ if(!g.mode){
+  if(tapToFill){tapToFill=false;$('#hud').hidden=true;enterFullscreen()}
+  reveal(locked||transport.hidden);return
+ }
  if(locked)return;
  if(g.mode==='swipe'&&Math.abs(p.x-g.x)>42)step(p.x<g.x?1:-1);
  persist();if(!transport.hidden)reveal()
 };
 stage.onpointercancel=()=>{points.clear();gesture=null};
 document.addEventListener('visibilitychange',()=>{if(!showing){if(!document.hidden)syncStorage();pre.pause(document.hidden||previewPause);return}if(!document.hidden){stamp=performance.now();takeWake();schedule()}});
-document.addEventListener('fullscreenchange',()=>{if(!showing)return;if(usedFS&&!document.fullscreenElement){leave(true);return}positionStage();updatePlayer()});
+document.addEventListener('fullscreenchange',()=>{
+ if(!showing)return;
+ // System Back still returns to editing. The in-player toggle keeps playing.
+ if(backOnExit&&!document.fullscreenElement){leave(true);return}
+ positionStage();syncFullscreen()
+});
 window.addEventListener('popstate',()=>{if(popping){popping=false;refreshGuard();return}if(showing)leave(true);else if(sheet)back();refreshGuard()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(showing)leave(true);else if(sheet)back();return}
  if(showing&&!locked&&e.target.tagName!=='BUTTON'&&[' ','ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();playerAction(e.key===' '?'pauseStage':e.key==='ArrowLeft'?'prev':'next')}});
-function resize(){let v=window.visualViewport;let h=v&&v.scale===1?v.height:innerHeight;
+function resize(){
+ if(showing){positionStage();return}
+ let v=window.visualViewport;let h=v&&v.scale===1?v.height:innerHeight;
  if(innerWidth<760||innerHeight<550)$('#root').style.setProperty('--vh',h+'px');else $('#root').style.removeProperty('--vh');
- pre.resize();positionStage();placeSheet()}
+ pre.resize();placeSheet()}
 window.addEventListener('resize',resize);window.visualViewport?.addEventListener('resize',resize);
 if(window.ResizeObserver){
  new ResizeObserver(()=>pre.resize()).observe($('#preview'));

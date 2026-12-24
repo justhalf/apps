@@ -21,6 +21,7 @@ Use two obvious test messages so you can see whether the app picks the right one
 | --- | --- |
 | Editor and keyboard | Type **GATE 1**, dismiss the keyboard, tap **Neon**, then choose a typeface under **Font & layout**. The preview changes and the keyboard stays closed. |
 | Favourite | Tap **Save**, switch on **Use for Show favourite** and tap **Save banner**. Use the × in the message field to start a fresh message. Save **GATE 2** in a different colour. Both signs should appear under **Saved**. |
+| Fullscreen | Tap **Show**, then tap the sign and choose **Exit fullscreen** beside the lock. The sign should keep moving with the system bars visible. Tap the sign again, choose **Enter fullscreen**, then use **Edit** to return. |
 | Manual playback | Open **Saved → Playlist**. Tap **GATE 1** and **GATE 2** in that order under **Add a saved banner**. Set both durations to 2 seconds. Turn **Auto-advance** off. Tap **Play playlist** and turn the phone sideways. GATE 1 should keep scrolling after 5 seconds. Swipe left to switch once. |
 | Timed playback | Tap the live sign and switch **Auto** on. The saved durations should take effect. Tap again to reveal the controls and turn **Auto** off. **Loop playlist** separately sets whether the sequence wraps at the ends. |
 | Startup and shortcuts | Tap the live sign, then **Back**. Tap the house icon. Try **Show last**, **Show favourite** and **Play playlist**. Choose **Show favourite** as the opening action. Close LED Banner from Recents and launch it again. GATE 1 should appear directly. Long-press the installed app icon to test the same actions if your launcher offers them. |
@@ -32,9 +33,11 @@ For an extended test, run a playlist for 30 minutes. Check screen timeout, smoot
 
 ## Live controls
 
+- The installed editor keeps the system bars visible. **Show** requests fullscreen. On a direct launch from a shortcut, tap once to enter fullscreen.
+- Tap the sign, then the four corners beside the lock, to switch fullscreen on or off while the banner plays. **Edit** or **Back** returns to the editor.
 - Tap the sign to show or hide controls. Tap the lock to avoid accidental changes. Hold **Unlock** to return.
 - Swipe left or right along the banner to change messages. Swipe up or down on the left to dim the banner, or on the right to adjust speed. Pinch to resize. Pause before dragging the text.
-- Adjust actual screen brightness on the phone. The web app can dim its own content. Screen wake and fullscreen depend on the browser and battery settings. Tap the sign if browser controls remain visible.
+- Adjust actual screen brightness on the phone. The web app can dim its own content. Screen wake and fullscreen depend on the browser and battery settings.
 - **Show last** uses the last displayed sign, including a playlist entry. **Show favourite** uses one designated saved banner. To change it, hold a saved banner or use the house icon. There is no Android Quick Settings tile.
 
 ## Storage and updates
