@@ -1,0 +1,76 @@
+{
+  "id": "/led/",
+  "name": "LED Banner",
+  "short_name": "LED Banner",
+  "description": "Turn your phone into a scrolling LED sign. Swipe between messages, even offline. No ads.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#101114",
+  "theme_color": "#101114",
+  "icons": [
+    {
+      "src": "icons/192.png?v=103e",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/512.png?v=103e",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/maskable.png?v=103e",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Show last",
+      "url": "./?launch=last",
+      "icons": [
+        {
+          "src": "icons/last.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Show favourite",
+      "url": "./?launch=favourite",
+      "icons": [
+        {
+          "src": "icons/favourite.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Play playlist",
+      "url": "./?launch=playlist",
+      "icons": [
+        {
+          "src": "icons/playlist.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "share_target": {
+    "action": "./receive",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  }
+}
