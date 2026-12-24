@@ -10,7 +10,7 @@ function btn(act,label,cls='',arg='',tip='',extra=''){return '<button type="butt
 const ib=(a,n,t,arg='',s=21,cls='')=>btn(a,icon(n,s),'ico '+cls,arg,t),tail='<span class="tail">'+icon('caret',17)+'</span>',menu=(a,i,l,t='',v='',cl='')=>btn(a,icon(i,20)+'<span>'+esc(l)+(t?'<small>'+esc(t)+'</small>':'')+'</span>'+tail,'menuitem '+cl,v);
 function gridPic(rows,s=24,r=1){let html='';rows.forEach((row,y)=>[...row].forEach((v,x)=>{if(v==='1')html+='<rect x="'+(x*4+.5)+'" y="'+(y*4+.5)+'" width="3.15" height="3.15" rx="'+r+'" fill="currentColor"/>'}));return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 '+(rows[0].length*4)+' '+(rows.length*4)+'" aria-hidden="true">'+html+'</svg>'}
 const base={text:'HELLO!',style:'dots',fg:'#FFBB3B',fg2:'#FD4E81',bg:'#060708',bg2:'#202040',paint:'solid',bgGradient:false,angle:0,parts:[],font:'condensed',bold:true,italic:false,outline:0,outlineColor:'#FFFFFF',hollow:false,spacing:1,leading:10,align:'center',rtl:'auto',size:60,autoSize:false,dot:5,gap:23,unlit:true,glow:35,dir:'left',speed:30,loopGap:15,delay:0,once:false,mirror:false,rotate:false,effect:'none',interval:1.5};
-const VERSION='1.0.4';
+const VERSION='1.0.5';
 const rootURL=new URL('./',location.href);
 const STORE='led-banner:v1:'+rootURL.pathname;
 const defaults={draft:copy(base),demo:true,pref:{orientation:'landscape',bright:100,awake:true,startup:'editor',favourite:'',repeat:true,autoAdvance:true},items:[],history:[],queue:[],styles:[]};
@@ -161,7 +161,7 @@ function init(){
  $('#nav').innerHTML=btn('open',icon('folder',21)+'Saved','','saved')+btn('save',icon('save',19)+'Save','secondary')+btn('show',icon('play',17)+'Show','primary','','','id="show"');
  msg.value=c.text;update();
 }
-function fitMsg(){msg.style.height='42px';if(msg.value.includes('\n')||msg.scrollHeight>44)msg.style.height=clamp(msg.scrollHeight,42,innerHeight<550?65:94)+'px'}
+function fitMsg(){msg.style.height='42px';if(msg.value.includes('\n')||msg.scrollHeight>44)msg.style.height=clamp(msg.scrollHeight,42,root.classList.contains('compact')?65:94)+'px'}
 function setOn(e,on){e.classList.toggle('on',on);e.setAttribute('aria-pressed',String(on))}
 function update(){
  syncRails();$$('#body [data-act=dir],#body [data-act=style]').forEach(e=>setOn(e,c[e.dataset.act]===e.dataset.arg));
@@ -216,7 +216,13 @@ function open(name,v='',replace=false){
 }
 function close(){pendingRestore=null;sheet='';arg='';trail=[];$('#shade').hidden=true;coverEditor(false);refreshGuard();$('#sc').innerHTML='';$('#sf').innerHTML='';if(focusPrev?.isConnected)focusPrev.focus({preventScroll:true});focusPrev=null}
 function back(){if(sheet==='restore')pendingRestore=null;if(!trail.length)return close();let n=trail.pop();sheet=n[0];arg=n[1];paintSheet(false);$('#sc').scrollTop=n[2]}
-function placeSheet(){if(!sheet)return;coverEditor(true);let from=$('#top').getBoundingClientRect().bottom-$('#root').getBoundingClientRect().top+10;let can=advancedMode&&$('#root').clientHeight-from>226;$('#shade').classList.toggle('live',can);$('#shade').style.setProperty('--from',from+'px')}
+function placeSheet(){
+ if(!sheet)return;
+ coverEditor(true);
+ const from=$('#top').getBoundingClientRect().bottom-root.getBoundingClientRect().top+10;
+ $('#shade').classList.toggle('live',advancedMode&&root.clientHeight-safeBottom-from>226);
+ $('#shade').style.setProperty('--from',from+'px')
+}
 const action=(a,l,k='',t='primary')=>btn(a,l,t,k);
 const colourNames={fg:'Text colour',bg:'Background colour',fg2:'Second text colour',bg2:'Second background colour',outlineColor:'Outline colour',segment:'Selected text colour'};
 const paintTypes={solid:'One colour',rainbow:'Rainbow',gradient:'Gradient',flow:'Moving rainbow',cycle:'Cycle colours',parts:'Colour by selection'};
@@ -352,6 +358,8 @@ function paintSheet(keep=true){
  }
  $('#st').innerHTML=(trail.length?ib('back','back','Back','',22,'back'):'')+'<h2 id="sheetTitle">'+title+'</h2>'+ib('close','close','Close');
  $('#sc').innerHTML='<div class="'+(layout?'stack':'')+'">'+content+'</div>';$('#sf').innerHTML=foot;$('#sf').hidden=!foot;
+ // Only the lowest row needs clearance for the navigation bar.
+ $('#sc').style.setProperty('--safe',foot?'0px':'');
  placeSheet();syncRails();$('#sc').scrollTop=y;if(sheet==='settings'&&!navigator.wakeLock){let wake=$('[data-key=awake]');wake.checked=false;wake.disabled=true}
  if(sheet==='save'&&$('#makeShortcut').checked)$('#makeFav').checked=true;
  if(sheet==='parts'){let p=$('#partText');p.setSelectionRange(0,c.text.length)}
@@ -617,16 +625,19 @@ async function exitFullscreen(){
  }
 }
 async function leave(viaBack=false){
- if(!showing)return;showing=false;seq++;backOnExit=false;transport.hidden=unlock.hidden=true;clearTimeout(timer);clearTimeout(watcher);clearTimeout(lockTimer);clearTimeout(hudTimer);$('#hud').hidden=true;
+ if(!showing)return;
+ const fromFullscreen=backOnExit||document.fullscreenElement===player;
+ showing=false;seq++;backOnExit=false;transport.hidden=unlock.hidden=true;clearTimeout(timer);clearTimeout(watcher);clearTimeout(lockTimer);clearTimeout(hudTimer);$('#hud').hidden=true;
  if(wake){wake.release().catch(()=>{});wake=null}
  // Keep the player over the editor until the normal viewport has returned.
  if(document.fullscreenElement===player)await exitFullscreen();
+ if(fromFullscreen&&!document.hidden&&innerWidth!==editorWidth)await settleExit();
  refreshGuard();
  if(homeDraft){const savedDraft=homeDraft;homeDraft=null;
    if(viaBack||playlist||savedDraft.cfg.text!==c.text&&savedDraft.demo===false){setDraft(savedDraft.cfg,savedDraft.id);data.demo=savedDraft.demo;persist()}
  }
  locked=false;engine.destroy();engine=null;stage.width=stage.height=1;player.hidden=true;$('#root').inert=false;points.clear();gesture=null;
- previewPause=false;fitMsg();update();resize();pre.reset();if(stale)syncStorage();
+ previewPause=false;layoutEditor();update();pre.reset();if(stale)syncStorage();
 }
 function syncFullscreen(){
  const button=transport.querySelector('[data-act=fullscreen]');if(!button)return;
@@ -682,7 +693,7 @@ let points=new Map(),gesture=null;
 const toPos=e=>orient===1?{x:e.clientY,y:player.clientWidth-e.clientX}:orient===-1?{x:player.clientHeight-e.clientY,y:e.clientX}:{x:e.clientX,y:e.clientY};
 const distance=()=>{let [a,b]=points.values();return Math.max(2,Math.hypot(a.x-b.x,a.y-b.y))};
 stage.onpointerdown=e=>{
- if(e.button!==0)return;
+ if(!showing||e.button!==0)return;
  stage.setPointerCapture(e.pointerId);let p=toPos(e);points.set(e.pointerId,p);
  if(points.size===1)gesture={...p,prev:p,mode:'',speed:c.speed,bri:dim,size:c.size,auto:c.autoSize};
  if(points.size===2){gesture.mode='pinch';gesture.gap=distance();gesture.size=c.autoSize?100:c.size}
@@ -711,7 +722,7 @@ stage.onpointerup=e=>{
  persist();if(!transport.hidden)reveal()
 };
 stage.onpointercancel=()=>{points.clear();gesture=null};
-document.addEventListener('visibilitychange',()=>{if(!showing){if(!document.hidden)syncStorage();pre.pause(document.hidden||previewPause);return}if(!document.hidden){stamp=performance.now();takeWake();schedule()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)finishExit?.();if(!showing){if(!document.hidden)syncStorage();pre.pause(document.hidden||previewPause);return}if(!document.hidden){stamp=performance.now();takeWake();schedule()}});
 document.addEventListener('fullscreenchange',()=>{
  if(!showing)return;
  // System Back still returns to editing. The in-player toggle keeps playing.
@@ -721,15 +732,57 @@ document.addEventListener('fullscreenchange',()=>{
 window.addEventListener('popstate',()=>{if(popping){popping=false;refreshGuard();return}if(showing)leave(true);else if(sheet)back();refreshGuard()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(showing)leave(true);else if(sheet)back();return}
  if(showing&&!locked&&e.target.tagName!=='BUTTON'&&[' ','ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();playerAction(e.key===' '?'pauseStage':e.key==='ArrowLeft'?'prev':'next')}});
-function resize(){
+// Android reports the viewport and the bar insets on separate frames.
+// Commit them together so the footer, editor rows and sheets share one layout.
+const bounds=$('#bounds'),root=$('#root'),settleMs=100;
+let layoutTimer,finishExit,phoneBounds,editorWidth,safeBottom=0;
+function layoutEditor(){
+ if(!player.hidden)return;
+ const v=window.visualViewport,css=getComputedStyle(bounds);
+ const h=Math.round(Math.min(innerHeight,bounds.offsetHeight,v&&v.scale===1?v.height:innerHeight));
+ let top=parseFloat(css.paddingTop),bottom=h-parseFloat(css.paddingBottom);
+ let side=Math.max(parseFloat(css.paddingLeft),parseFloat(css.paddingRight));
+ // Bars can overlay the screen or shorten it. Remember the smallest usable
+ // rectangle for this orientation. Large reductions usually mean a keyboard
+ // or split screen, so size to those temporarily without saving them.
+ if(editorWidth!==innerWidth||phoneBounds?.height!==screen.height)phoneBounds=null;
+ editorWidth=innerWidth;
+ if(innerWidth===screen.width&&h>=screen.height*.8&&matchMedia('(pointer:coarse)').matches){
+  if(phoneBounds){
+   top=Math.max(top,phoneBounds.top);
+   bottom=Math.min(bottom,phoneBounds.bottom);
+   side=Math.max(side,phoneBounds.side)
+  }
+  phoneBounds={height:screen.height,top,bottom,side}
+ }
+ root.style.setProperty('--vh',h+'px');
+ root.style.setProperty('--head',top+'px');
+ safeBottom=h-bottom;
+ root.style.setProperty('--safe',safeBottom+'px');
+ root.style.setProperty('--side',side+'px');
+ const space=bottom-top;
+ root.classList.toggle('compact',space<=470||innerWidth>space&&space<550);
+ fitMsg();pre.resize();placeSheet()
+}
+function viewportChanged(){
  if(showing){positionStage();return}
- let v=window.visualViewport;let h=v&&v.scale===1?v.height:innerHeight;
- if(innerWidth<760||innerHeight<550)$('#root').style.setProperty('--vh',h+'px');else $('#root').style.removeProperty('--vh');
- pre.resize();placeSheet()}
-window.addEventListener('resize',resize);window.visualViewport?.addEventListener('resize',resize);
+ clearTimeout(layoutTimer);
+ if(finishExit)layoutTimer=setTimeout(finishExit,settleMs);
+ else if(player.hidden)layoutTimer=setTimeout(layoutEditor,settleMs)
+}
+function settleExit(){
+ return new Promise(resolve=>{
+  // Keep the sign in front until bars and rotation settle. Bound the wait
+  // for devices which continuously send viewport events.
+  const limit=setTimeout(done,400);
+  function done(){clearTimeout(limit);clearTimeout(layoutTimer);finishExit=null;resolve()}
+  finishExit=done;viewportChanged()
+ })
+}
+window.addEventListener('resize',viewportChanged);
+window.visualViewport?.addEventListener('resize',viewportChanged);
 if(window.ResizeObserver){
- new ResizeObserver(()=>pre.resize()).observe($('#preview'));
- // A cold launch may reach the playlist before the host finishes sizing the viewport.
+ new ResizeObserver(viewportChanged).observe(bounds);
  new ResizeObserver(positionStage).observe(player);
 }
 const installed=()=>['standalone','fullscreen','minimal-ui'].some(m=>matchMedia('(display-mode: '+m+')').matches)||navigator.standalone===true;
@@ -810,7 +863,7 @@ function boot(){
  const shared=fragment.get('shared');
  const requested=route.searchParams.get('launch');
  if(route.hash||route.search||history.state?.ledLayer)history.replaceState(null,'',rootURL.href);
- init();fitMsg();resize();if(data.demo)pre.hold=1.65;
+ init();layoutEditor();if(data.demo)pre.hold=1.65;
  if(shared!==null){
   if(shared.trim()){
    keepForLater();editingId='';msg.value=shared.replace(/\r\n?/g,'\n').slice(0,2048).replace(/[\uD800-\uDBFF]$/,'');
