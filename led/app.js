@@ -10,7 +10,7 @@ function btn(act,label,cls='',arg='',tip='',extra=''){return '<button type="butt
 const ib=(a,n,t,arg='',s=21,cls='')=>btn(a,icon(n,s),'ico '+cls,arg,t),tail='<span class="tail">'+icon('caret',17)+'</span>',menu=(a,i,l,t='',v='',cl='')=>btn(a,icon(i,20)+'<span>'+esc(l)+(t?'<small>'+esc(t)+'</small>':'')+'</span>'+tail,'menuitem '+cl,v);
 function gridPic(rows,s=24,r=1){let html='';rows.forEach((row,y)=>[...row].forEach((v,x)=>{if(v==='1')html+='<rect x="'+(x*4+.5)+'" y="'+(y*4+.5)+'" width="3.15" height="3.15" rx="'+r+'" fill="currentColor"/>'}));return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 '+(rows[0].length*4)+' '+(rows.length*4)+'" aria-hidden="true">'+html+'</svg>'}
 const base={text:'HELLO!',style:'dots',fg:'#FFBB3B',fg2:'#FD4E81',bg:'#060708',bg2:'#202040',paint:'solid',bgGradient:false,angle:0,parts:[],font:'condensed',bold:true,italic:false,outline:0,outlineColor:'#FFFFFF',hollow:false,spacing:1,leading:10,align:'center',rtl:'auto',size:60,autoSize:false,dot:5,gap:23,unlit:true,glow:35,dir:'left',speed:30,loopGap:15,delay:0,once:false,mirror:false,rotate:false,effect:'none',interval:1.5};
-const VERSION='1.0.6';
+const VERSION='1.0.7';
 const rootURL=new URL('./',location.href);
 const STORE='led-banner:v1:'+rootURL.pathname;
 const defaults={draft:copy(base),demo:true,pref:{orientation:'landscape',bright:100,awake:true,startup:'editor',favourite:'',repeat:true,autoAdvance:true},items:[],history:[],queue:[],styles:[]};
@@ -149,7 +149,7 @@ function syncRails(){$$('input[type=range]').forEach(e=>{let v=getObj(e.dataset.
 function ctl(key,name,inner,num=true){return '<div class="control" id="'+key+'"><span class="title">'+name+'</span>'+(num?'<span class="num" data-val="'+key+'"></span>':'')+inner+'</div>'}
 function init(){
  $('#topButtons').innerHTML=ib('open','home','Shortcuts & startup','home')+ib('open','history','History','history')+ib('open','gear','Settings','settings');
- $('#previewButtons').innerHTML=ib('pausePreview','pause','Pause preview','',16)+ib('show','screen','Show fullscreen','',17);
+ $('#previewButtons').innerHTML=ib('pausePreview','pause','Pause preview','',16)+ib('show','screen','Show banner','',17);
  $('#msgButtons').innerHTML=ib('newline','enter','Add line','',19)+ib('clear','close','Clear message','',20);
  $('#body').innerHTML=ctl('directions','Direction','<div class="pills" id="dirPad">'+Object.keys(dirs).map(k=>btn('dir',icon(k,20),'',k,dirs[k])).join('')+'</div>',false)
  +ctl('speed','Speed',rail('speed','speed',1,100))
@@ -269,21 +269,21 @@ function paintSheet(keep=true){
  case 'parts':
  title='Colour part of the text';content=subtitle('Select a word or phrase below, choose a colour, then apply it.')+'<textarea class="field" readonly id="partText" dir="auto" aria-label="Select text to colour">'+esc(c.text)+'</textarea><div class="combo"><input type="color" id="partColor" aria-label="Selection colour" value="'+buffColor+'">'+action('applyPart','Apply colour')+'</div><div class="swatchrow">'+colours.slice(0,6).map(x=>btn('partSwatch',disc(x),'',x,x)).join('')+'</div>'+(c.parts.length?c.parts.map((p,i)=>'<div class="between">'+disc(p.color)+'<span class="ellipsis">'+esc(c.text.slice(p.start,p.end))+'</span>'+ib('unpart','close','Remove colour',i)+'</div>').join('')+action('clearParts','Clear colours','','secondary'):'')+subtitle('Editing the message resets its individual colours.');break;
  case 'motion':
- title='Motion';content=group('Direction')+'<div class="pills">'+Object.keys(dirs).map(k=>btn('dir',icon(k),c.dir===k?'on':'',k,dirs[k])).join('')+'</div>'+(c.dir!=='still'?(c.dir!=='bounce'?range('loopGap','Minimum gap between repeats',0,100,1,'%'):'')+range('delay','Pause at each end',0,5,.25,' s')+toggle('once','Scroll once and stop'):'')+toggle('mirror','Mirror horizontally')+toggle('rotate','Rotate 180°')+subtitle('Drag the preview to position the message. In fullscreen, pause first to drag the text.');break;
+ title='Motion';content=group('Direction')+'<div class="pills">'+Object.keys(dirs).map(k=>btn('dir',icon(k),c.dir===k?'on':'',k,dirs[k])).join('')+'</div>'+(c.dir!=='still'?(c.dir!=='bounce'?range('loopGap','Minimum gap between repeats',0,100,1,'%'):'')+range('delay','Pause at each end',0,5,.25,' s')+toggle('once','Scroll once and stop'):'')+toggle('mirror','Mirror horizontally')+toggle('rotate','Rotate 180°')+subtitle('Drag the preview to position the message. During playback, pause first to drag the text.');break;
  case 'settings':
  title='Settings';
  content=statusRow()+toolsRow()+
   '<div class="sectionList">'+menu('open','home','Shortcuts & startup',launchNames[pref.startup],'home')+
    menu('open','phone','Install & share','Android, iPhone and offline access','installHelp')+
    menu('open','save','Backup & restore','Export or import all banners and settings','backup')+'</div>'+
-  group('Fullscreen orientation')+pick('orientation',{auto:'Auto',landscape:'Landscape',portrait:'Portrait'},pref)+
+  group('Banner orientation')+pick('orientation',{auto:'Auto',landscape:'Landscape',portrait:'Portrait'},pref)+
   range('bright','Banner brightness',10,100,1,'%',pref)+subtitle('Adjusts the banner only. Use your phone’s brightness slider to brighten the screen.')+
   toggle('awake','Keep screen awake',navigator.wakeLock?'Keep the screen on during playback when the browser allows it.':'Unavailable in this browser. Check your phone’s screen timeout.',pref)+
-  menu('open','info','Gesture guide','Fullscreen controls and editing','guide')+subtitle(durable?'Saved on this device in this browser.':warning);
+  menu('open','info','Gesture guide','Playback controls and editing','guide')+subtitle(durable?'Saved on this device in this browser.':warning);
  break;
  case 'guide':
  title='Gesture guide';content=[
- ['Tap the banner','Show or hide controls. They disappear after three seconds.'],['Exit fullscreen','Tap the corners beside the lock to leave fullscreen while the banner keeps playing. Edit or Back returns to the editor.'],['Swipe up or down','Adjust brightness on the left and speed on the right.'],['Swipe sideways','Switch saved banners or playlist entries. Turn off Auto-advance to keep a banner playing until you swipe.'],['Pinch','Resize the text.'],['Drag while paused','Move the text along its scroll direction.'],['Hold to unlock','Touch and hold for three quarters of a second.'],['Edit text','Enter shows the sign. Shift + Enter or the return button adds a line.'],['Choose a shortcut','Hold a saved banner and choose Use for Show favourite.']].map(([a,b])=>'<p><strong>'+a+'</strong><small>'+b+'</small></p>').join('');break;
+ ['Tap the banner','Show or hide controls. They disappear after three seconds.'],['Fullscreen','If available, tap the corners beside the lock to switch fullscreen on or off. Fullscreen can hide the status bar. Edit or Back returns to the editor.'],['Swipe up or down','Adjust brightness on the left and speed on the right.'],['Swipe sideways','Switch saved banners or playlist entries. Turn off Auto-advance to keep a banner playing until you swipe.'],['Pinch','Resize the text.'],['Drag while paused','Move the text along its scroll direction.'],['Hold to unlock','Touch and hold for three quarters of a second.'],['Edit text','Enter shows the sign. Shift + Enter or the return button adds a line.'],['Choose a shortcut','Hold a saved banner and choose Use for Show favourite.']].map(([a,b])=>'<p><strong>'+a+'</strong><small>'+b+'</small></p>').join('');break;
  case 'styles':
  title='Saved styles';content=subtitle('Keep the font, colours and motion for a different message.')+'<div class="combo"><input id="styleName" class="field" aria-label="Style name" maxlength="36" value="'+styles[c.style]+' '+(data.styles.length+1)+'">'+action('saveStyle','Save style')+'</div>'+data.styles.map(x=>'<div class="listRow">'+btn('applyStyle',itemLogo({...x.cfg,text:'A'})+'<span>'+esc(x.name)+'<small>Apply to this message</small></span>','listInfo',x.id)+ib('deleteStyle','trash','Delete style',x.id)+'</div>').join('');break;
  case 'save':
@@ -299,7 +299,7 @@ function paintSheet(keep=true){
  content=(!hist?'<div class="pills">'+[['','All'],['fav','Favourites']].map(([k,l])=>btn('filter',l,arg===k?'on':'',k)).join('')+btn('open','Playlist','','playlist')+'</div>':'')+(arr.length?'<section>'+listRows(arr,hist)+'</section>'+subtitle('Tap a banner to show it. '+(hist?'Use the pencil to edit a copy.':'Hold a banner for shortcut and playlist options.')):'<div class="empty"><strong>'+(hist?'No recent banners':fav?'No favourites yet':'No saved banners yet')+'</strong>'+(hist?'Banners appear here when you show them.':fav?'Tap the star beside a saved banner.':'Save a message here with its style and motion.')+'</div>');
  foot=hist?(arr.length?action('open','Clear history','clearHistory','secondary'):''):action('open',icon('home',18)+' Shortcuts','home','secondary')+action('save','Save current');break;
  case 'clearHistory':title='Clear history?';content=subtitle('Saved banners and shortcuts will stay.');foot=action('back','Cancel','','secondary')+action('doClear','Clear history','','warn');break;
- case 'item':title='Banner options';if(!val)return back();content='<strong>'+esc(val.name)+'</strong><div>'+menu('playSaved','play','Show fullscreen','',arg)+menu('editSaved','edit','Edit banner','',arg)+(findItem(arg)?menu('designate',pref.favourite===arg?'tick':'home',pref.favourite===arg?'Shortcut favourite':'Use for Show favourite',pref.favourite===arg?'Selected':'',arg)+menu('enqueue','list','Add to playlist','',arg):'')+menu('duplicate','copy',findItem(arg)?'Duplicate banner':'Save banner','',arg)+menu('open','trash','Delete','','delete|'+arg,'danger')+'</div>';break;
+ case 'item':title='Banner options';if(!val)return back();content='<strong>'+esc(val.name)+'</strong><div>'+menu('playSaved','play','Show banner','',arg)+menu('editSaved','edit','Edit banner','',arg)+(findItem(arg)?menu('designate',pref.favourite===arg?'tick':'home',pref.favourite===arg?'Shortcut favourite':'Use for Show favourite',pref.favourite===arg?'Selected':'',arg)+menu('enqueue','list','Add to playlist','',arg):'')+menu('duplicate','copy',findItem(arg)?'Duplicate banner':'Save banner','',arg)+menu('open','trash','Delete','','delete|'+arg,'danger')+'</div>';break;
  case 'delete':
  title='Delete banner?';content=subtitle('Remove <b>'+esc(val?.name)+'</b>'+(findItem(arg)?' from saved banners, shortcuts and playlists.':' from history.'));foot=action('back','Cancel','','secondary')+action('remove','Delete',arg,'warn');break;
  case 'playlist':
@@ -546,7 +546,7 @@ document.addEventListener('click',e=>{
 });
 const stage=$('#stage'),player=$('#player'),plane=$('#plane'),transport=$('#transport'),unlock=$('#unlock');
 const viewport=$('meta[name=viewport]'),theme=$('meta[name=theme-color]');
-const editorView=viewport.content,fullView=editorView.replace('viewport-fit=contain','viewport-fit=cover'),editorColour=theme.content;
+const editorView=viewport.content,playerView=editorView.replace('viewport-fit=contain','viewport-fit=cover'),editorColour=theme.content;
 let engine,paused=false,locked=false,timer,dim=100,orient=0,hudTimer,lockTimer,watcher,wake=null,queue=[],idx=0,playlist=false,remaining=0,stamp=0,seq=0,unlockStart=null,backOnExit=false,tapToFill=false;
 unlock.innerHTML=icon('lock',16)+'Hold to unlock';
 function showHud(t,ms=950){clearTimeout(hudTimer);$('#hud').textContent=t;$('#hud').hidden=false;hudTimer=setTimeout(()=>$('#hud').hidden=true,ms)}
@@ -557,16 +557,12 @@ function positionStage(){
  if(plane.dataset.turn!==String(orient))plane.dataset.turn=orient;
  plane.style.width=orient?h+'px':'100%';plane.style.height=orient?w+'px':'100%';
  plane.style.transformOrigin='0 0';plane.style.transform=orient===1?'translateX('+w+'px) rotate(90deg)':orient===-1?'translateY('+h+'px) rotate(-90deg)':'none';
- if(engine)engine.resize()
+ if(engine)engine.resize();
+ if(c.bgGradient)syncTheme()
 }
 async function takeWake(){
  if(!pref.awake||!showing||document.hidden||wake||!navigator.wakeLock)return;
  try{let token=await navigator.wakeLock.request('screen');if(!showing||wake)return token.release();wake=token;token.addEventListener('release',()=>{if(wake===token)wake=null})}catch{}
-}
-// Only a fullscreen sign opts into drawing behind the system bars.
-function fitScreen(full){
- const view=full?fullView:editorView;
- if(viewport.content!==view)viewport.content=view
 }
 function setTheme(colour){
  if(theme.content===colour)return;
@@ -575,10 +571,19 @@ function setTheme(colour){
 }
 function changeDim(){
  stage.style.filter=dim===100?'none':'brightness('+dim+'%)';
- // A browser theme has one colour. Use the midpoint for a gradient.
+ syncTheme()
+}
+function syncTheme(){
+ // The status bar takes one colour. Match the physical top centre after rotation.
+ let mix=0;
+ if(c.bgGradient){
+  const a=c.angle*Math.PI/180,x=stage.clientWidth*Math.cos(a),y=stage.clientHeight*Math.sin(a);
+  const up=orient?orient*x*(c.rotate!==c.mirror?-1:1):y*(c.rotate?-1:1);
+  mix=(1-up/(Math.abs(x)+Math.abs(y)||1))/2
+ }
  setTheme(c.bg.replace(/[\da-f]{2}/gi,(hex,i)=>{
   let value=parseInt(hex,16);
-  if(c.bgGradient)value=(value+parseInt(c.bg2.slice(i,i+2),16))/2;
+  if(mix)value+=(parseInt(c.bg2.slice(i,i+2),16)-value)*mix;
   return Math.round(value*dim/100).toString(16).padStart(2,'0')
  }))
 }
@@ -614,12 +619,14 @@ function play(list=false,initial=false){
  close();document.activeElement?.blur();$('#toast').hidden=true;
  stash();playlist=!!list;idx=0;queue=playlist?data.queue.map(x=>({key:x.id,sec:x.sec,cfg:copy(findItem(x.id).cfg)})):[{key:editingId,cfg:copy(c)},...data.items.filter(x=>x.id!==editingId&&JSON.stringify(c)!==JSON.stringify(x.cfg)).map(x=>({key:x.id,cfg:copy(x.cfg)}))];
  showing=true;pre.pause(true);locked=paused=false;dim=pref.bright;player.hidden=false;$('#root').inert=true;
+ // Edge-to-edge playback can keep the phone's status bar. Browser fullscreen hides it.
+ viewport.content=playerView;
  positionStage();requestAnimationFrame(positionStage);engine=new BannerEngine(stage);setBanner();transport.hidden=true;unlock.hidden=true;takeWake();schedule();
- refreshGuard()
- // A shortcut cannot request fullscreen until its first user gesture.
- tapToFill=initial&&canFill();
+ refreshGuard();
+ const autoFill=!matchMedia('(pointer:coarse)').matches&&canFill();
+ tapToFill=initial&&autoFill;
  if(tapToFill)showHud('Tap to enter fullscreen',1800);
- else if(canFill())enterFullscreen()
+ else if(autoFill)enterFullscreen()
 }
 function canFill(){
  return !appFullscreen()&&document.fullscreenEnabled!==false&&!!player.requestFullscreen
@@ -650,7 +657,6 @@ async function exitFullscreen(){
 }
 async function leave(viaBack=false){
  if(!showing)return;
- const fromFullscreen=backOnExit||document.fullscreenElement===player;
  if(document.fullscreenElement===player){
   // Keep the player usable if the browser refuses to exit.
   await exitFullscreen();
@@ -659,8 +665,8 @@ async function leave(viaBack=false){
  showing=false;seq++;backOnExit=false;transport.hidden=unlock.hidden=true;clearTimeout(timer);clearTimeout(watcher);clearTimeout(lockTimer);clearTimeout(hudTimer);$('#hud').hidden=true;
  if(wake){wake.release().catch(()=>{});wake=null}
  // Keep the player over the editor until the normal viewport has returned.
- fitScreen(false);setTheme(editorColour);
- if(fromFullscreen&&!document.hidden)await settleExit();
+ viewport.content=editorView;setTheme(editorColour);
+ if(!document.hidden)await settleExit();
  refreshGuard();
  if(homeDraft){const savedDraft=homeDraft;homeDraft=null;
    if(viaBack||playlist||savedDraft.cfg.text!==c.text&&savedDraft.demo===false){setDraft(savedDraft.cfg,savedDraft.id);data.demo=savedDraft.demo;persist()}
@@ -670,7 +676,6 @@ async function leave(viaBack=false){
 }
 function syncFullscreen(){
  const full=document.fullscreenElement===player;
- fitScreen(full||appFullscreen());
  const button=transport.querySelector('[data-act=fullscreen]');if(!button)return;
  const label=full?'Exit fullscreen':'Enter fullscreen';
  button.title=label;button.setAttribute('aria-label',label);
@@ -720,7 +725,10 @@ unlock.onpointermove=e=>{if(unlockStart&&Math.hypot(e.clientX-unlockStart.x,e.cl
 unlock.onpointerleave=unlock.onpointerup=unlock.onpointercancel=clearUnlock;
 unlock.onkeydown=e=>{if(['Enter',' '].includes(e.key)&&!e.repeat){e.preventDefault();clearTimeout(timer);lockTimer=setTimeout(unlockNow,750)}};unlock.onkeyup=clearUnlock;
 let points=new Map(),gesture=null;
-const toPos=e=>orient===1?{x:e.clientY,y:player.clientWidth-e.clientX}:orient===-1?{x:player.clientHeight-e.clientY,y:e.clientX}:{x:e.clientX,y:e.clientY};
+function toPos(e){
+ const x=e.clientX,y=e.clientY-player.clientTop;
+ return orient===1?{x:y,y:player.clientWidth-x}:orient===-1?{x:player.clientHeight-y,y:x}:{x,y}
+}
 const distance=()=>{let [a,b]=points.values();return Math.max(2,Math.hypot(a.x-b.x,a.y-b.y))};
 stage.onpointerdown=e=>{
  if(!showing||e.button!==0)return;

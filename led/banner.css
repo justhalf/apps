@@ -64,6 +64,9 @@ input[type=color]::-webkit-color-swatch{border-radius:7px;border:0}.rangeValue{f
 .amber{color:var(--accent)}.full{width:100%}.empty{padding:30px 14px;text-align:center;color:var(--sub);line-height:1.6}.empty strong{color:var(--ink);display:block;font-size:16px;margin-bottom:4px}.box{background:#22252d;border-radius:15px;padding:14px}.hr{border:0;border-top:1px solid var(--line);width:100%;margin:2px 0}
 #toast,#hud{z-index:30;position:absolute;pointer-events:none;color:#fff;padding:11px 16px;border-radius:12px;text-align:center;bottom:calc(90px + var(--safe));left:50%;max-width:90%;width:max-content;transform:translateX(-50%);font-size:14px;font-weight:530;line-height:1.4;background:#343740;box-shadow:0 6px 16px #0004}
 #player{position:fixed;z-index:12;top:0;bottom:0;left:0;right:0;inset:0;background:var(--bg);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;color:#fff;contain:strict}
+/* Keep the sign below overlaid status icons. Count the top inset only once. */
+#player:not(:fullscreen){border-top:env(safe-area-inset-top,0px) solid var(--bg)}
+#player:not(:fullscreen) #plane{--t:0px}
 #plane{position:absolute;top:0;bottom:0;left:0;right:0;inset:0;overflow:hidden}#stage{width:100%;height:100%;display:block;touch-action:none}
 /* Cutouts stay on the same physical edge when only the banner rotates. */
 #plane{--t:env(safe-area-inset-top,0px);--r:env(safe-area-inset-right,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--safe-edges:var(--t) var(--r) var(--b) var(--l);--foot:var(--b)}
