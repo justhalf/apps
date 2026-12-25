@@ -10,7 +10,7 @@ function btn(act,label,cls='',arg='',tip='',extra=''){return '<button type="butt
 const ib=(a,n,t,arg='',s=21,cls='')=>btn(a,icon(n,s),'ico '+cls,arg,t),tail='<span class="tail">'+icon('caret',17)+'</span>',menu=(a,i,l,t='',v='',cl='')=>btn(a,icon(i,20)+'<span>'+esc(l)+(t?'<small>'+esc(t)+'</small>':'')+'</span>'+tail,'menuitem '+cl,v);
 function gridPic(rows,s=24,r=1){let html='';rows.forEach((row,y)=>[...row].forEach((v,x)=>{if(v==='1')html+='<rect x="'+(x*4+.5)+'" y="'+(y*4+.5)+'" width="3.15" height="3.15" rx="'+r+'" fill="currentColor"/>'}));return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 '+(rows[0].length*4)+' '+(rows.length*4)+'" aria-hidden="true">'+html+'</svg>'}
 const base={text:'HELLO!',style:'dots',fg:'#FFBB3B',fg2:'#FD4E81',bg:'#060708',bg2:'#202040',paint:'solid',bgGradient:false,angle:0,parts:[],font:'condensed',bold:true,italic:false,outline:0,outlineColor:'#FFFFFF',hollow:false,spacing:1,leading:10,align:'center',rtl:'auto',size:60,autoSize:false,dot:5,gap:23,unlit:true,glow:35,dir:'left',speed:30,loopGap:15,delay:0,once:false,mirror:false,rotate:false,effect:'none',interval:1.5};
-const VERSION='1.0.5';
+const VERSION='1.0.6';
 const rootURL=new URL('./',location.href);
 const STORE='led-banner:v1:'+rootURL.pathname;
 const defaults={draft:copy(base),demo:true,pref:{orientation:'landscape',bright:100,awake:true,startup:'editor',favourite:'',repeat:true,autoAdvance:true},items:[],history:[],queue:[],styles:[]};
@@ -274,7 +274,7 @@ function paintSheet(keep=true){
  title='Settings';
  content=statusRow()+toolsRow()+
   '<div class="sectionList">'+menu('open','home','Shortcuts & startup',launchNames[pref.startup],'home')+
-   menu('open','phone','Install & share','Offline access and sharing from other apps','installHelp')+
+   menu('open','phone','Install & share','Android, iPhone and offline access','installHelp')+
    menu('open','save','Backup & restore','Export or import all banners and settings','backup')+'</div>'+
   group('Fullscreen orientation')+pick('orientation',{auto:'Auto',landscape:'Landscape',portrait:'Portrait'},pref)+
   range('bright','Banner brightness',10,100,1,'%',pref)+subtitle('Adjusts the banner only. Use your phone’s brightness slider to brighten the screen.')+
@@ -283,7 +283,7 @@ function paintSheet(keep=true){
  break;
  case 'guide':
  title='Gesture guide';content=[
- ['Tap the banner','Show or hide controls. They disappear after three seconds.'],['Exit fullscreen','Use the corners beside the lock to show Android navigation while the banner keeps playing. Edit or Back returns to the editor.'],['Swipe up or down','Adjust brightness on the left and speed on the right.'],['Swipe sideways','Switch saved banners or playlist entries. Turn off Auto-advance to keep a banner playing until you swipe.'],['Pinch','Resize the text.'],['Drag while paused','Move the text along its scroll direction.'],['Hold to unlock','Touch and hold for three quarters of a second.'],['Edit text','Enter shows the sign. Shift + Enter or the return button adds a line.'],['Choose a shortcut','Hold a saved banner and choose Use for Show favourite.']].map(([a,b])=>'<p><strong>'+a+'</strong><small>'+b+'</small></p>').join('');break;
+ ['Tap the banner','Show or hide controls. They disappear after three seconds.'],['Exit fullscreen','Tap the corners beside the lock to leave fullscreen while the banner keeps playing. Edit or Back returns to the editor.'],['Swipe up or down','Adjust brightness on the left and speed on the right.'],['Swipe sideways','Switch saved banners or playlist entries. Turn off Auto-advance to keep a banner playing until you swipe.'],['Pinch','Resize the text.'],['Drag while paused','Move the text along its scroll direction.'],['Hold to unlock','Touch and hold for three quarters of a second.'],['Edit text','Enter shows the sign. Shift + Enter or the return button adds a line.'],['Choose a shortcut','Hold a saved banner and choose Use for Show favourite.']].map(([a,b])=>'<p><strong>'+a+'</strong><small>'+b+'</small></p>').join('');break;
  case 'styles':
  title='Saved styles';content=subtitle('Keep the font, colours and motion for a different message.')+'<div class="combo"><input id="styleName" class="field" aria-label="Style name" maxlength="36" value="'+styles[c.style]+' '+(data.styles.length+1)+'">'+action('saveStyle','Save style')+'</div>'+data.styles.map(x=>'<div class="listRow">'+btn('applyStyle',itemLogo({...x.cfg,text:'A'})+'<span>'+esc(x.name)+'<small>Apply to this message</small></span>','listInfo',x.id)+ib('deleteStyle','trash','Delete style',x.id)+'</div>').join('');break;
  case 'save':
@@ -329,10 +329,11 @@ function paintSheet(keep=true){
  }
  case 'installHelp':{
   title='Install & share';
-  content=statusRow()+subtitle('Wait for Ready offline before disconnecting.')+toolsRow()+
-   group('On Android')+subtitle('In Chrome, open the menu and choose Install and create shortcut → Install. Some versions show Add to Home screen → Install app.')+
-   subtitle('Hold the installed icon to find your banner shortcuts. If your launcher omits them, use the home icon in the editor.')+
-   group('Receive text')+subtitle('Select text in another app, tap Share and choose LED Banner. Review the message and tap Show. If the app is missing from the share sheet, paste the text into the editor.')+
+  content=statusRow()+toolsRow()+
+   group('Android · Chrome')+subtitle('Tap Install LED Banner if offered. Otherwise open ⋮ → Install and create shortcut → Install. Some versions show Add to Home screen → Install app.')+
+   group('iPhone · Safari')+subtitle('Open this page in Safari. Tap Share in the toolbar or page menu, then Add to Home Screen. If it’s missing, scroll down to Edit Actions. Turn on Open as Web App if shown, then tap Add.')+
+   group('Offline access')+subtitle('Tap the new app icon while online. In Settings, wait for Ready offline before disconnecting.')+
+   group('Android shortcuts & sharing')+subtitle('Hold the app icon for shortcuts, or use the house icon in the editor. To send text from another app, select it and choose Share → LED Banner. If it’s missing, paste the text into the editor.')+
    group('Local storage')+subtitle('This browser stores your banners on this device. Back them up before clearing site data, switching browsers or moving to a new address.');
   break;
  }
@@ -544,6 +545,8 @@ document.addEventListener('click',e=>{
  }
 });
 const stage=$('#stage'),player=$('#player'),plane=$('#plane'),transport=$('#transport'),unlock=$('#unlock');
+const viewport=$('meta[name=viewport]'),theme=$('meta[name=theme-color]');
+const editorView=viewport.content,fullView=editorView.replace('viewport-fit=contain','viewport-fit=cover'),editorColour=theme.content;
 let engine,paused=false,locked=false,timer,dim=100,orient=0,hudTimer,lockTimer,watcher,wake=null,queue=[],idx=0,playlist=false,remaining=0,stamp=0,seq=0,unlockStart=null,backOnExit=false,tapToFill=false;
 unlock.innerHTML=icon('lock',16)+'Hold to unlock';
 function showHud(t,ms=950){clearTimeout(hudTimer);$('#hud').textContent=t;$('#hud').hidden=false;hudTimer=setTimeout(()=>$('#hud').hidden=true,ms)}
@@ -560,13 +563,31 @@ async function takeWake(){
  if(!pref.awake||!showing||document.hidden||wake||!navigator.wakeLock)return;
  try{let token=await navigator.wakeLock.request('screen');if(!showing||wake)return token.release();wake=token;token.addEventListener('release',()=>{if(wake===token)wake=null})}catch{}
 }
-function changeDim(){stage.style.filter=dim===100?'none':'brightness('+dim+'%)'}
+// Only a fullscreen sign opts into drawing behind the system bars.
+function fitScreen(full){
+ const view=full?fullView:editorView;
+ if(viewport.content!==view)viewport.content=view
+}
+function setTheme(colour){
+ if(theme.content===colour)return;
+ theme.content=colour;
+ document.documentElement.style.setProperty('--bg',colour)
+}
+function changeDim(){
+ stage.style.filter=dim===100?'none':'brightness('+dim+'%)';
+ // A browser theme has one colour. Use the midpoint for a gradient.
+ setTheme(c.bg.replace(/[\da-f]{2}/gi,(hex,i)=>{
+  let value=parseInt(hex,16);
+  if(c.bgGradient)value=(value+parseInt(c.bg2.slice(i,i+2),16))/2;
+  return Math.round(value*dim/100).toString(16).padStart(2,'0')
+ }))
+}
 function timedPlaylist(){return playlist&&pref.autoAdvance}
 function restartTime(){remaining=timedPlaylist()?queue[idx].sec*1000:0;stamp=performance.now()}
 function playlistHint(){return (idx+1)+' / '+queue.length+' · '+(pref.autoAdvance?queue[idx].sec+' s':'Manual')}
 function playlistEdge(d){return playlist&&!pref.repeat&&(idx+d<0||idx+d>=queue.length)}
 function setBanner(){
- engine.set(c);engine.reset();engine.pause(paused);stage.setAttribute('aria-label',c.text);restartTime();
+ changeDim();engine.set(c);engine.reset();engine.pause(paused);stage.setAttribute('aria-label',c.text);restartTime();
  updatePlayer();if(playlist)showHud(playlistHint(),850)
 }
 function step(offset){
@@ -593,7 +614,7 @@ function play(list=false,initial=false){
  close();document.activeElement?.blur();$('#toast').hidden=true;
  stash();playlist=!!list;idx=0;queue=playlist?data.queue.map(x=>({key:x.id,sec:x.sec,cfg:copy(findItem(x.id).cfg)})):[{key:editingId,cfg:copy(c)},...data.items.filter(x=>x.id!==editingId&&JSON.stringify(c)!==JSON.stringify(x.cfg)).map(x=>({key:x.id,cfg:copy(x.cfg)}))];
  showing=true;pre.pause(true);locked=paused=false;dim=pref.bright;player.hidden=false;$('#root').inert=true;
- positionStage();requestAnimationFrame(positionStage);engine=new BannerEngine(stage);changeDim();setBanner();transport.hidden=true;unlock.hidden=true;takeWake();schedule();
+ positionStage();requestAnimationFrame(positionStage);engine=new BannerEngine(stage);setBanner();transport.hidden=true;unlock.hidden=true;takeWake();schedule();
  refreshGuard()
  // A shortcut cannot request fullscreen until its first user gesture.
  tapToFill=initial&&canFill();
@@ -611,7 +632,10 @@ async function enterFullscreen(){
   if(showing&&run===seq)showHud('Fullscreen unavailable');
   return
  }
- if(!showing||run!==seq||document.fullscreenElement!==player)return;
+ if(document.fullscreenElement!==player)return;
+ // Back can win the race with a pending fullscreen request.
+ if(!showing)return exitFullscreen();
+ if(run!==seq)return;
  backOnExit=true;
  if(pref.orientation!=='auto'&&screen.orientation?.lock){
   try{await screen.orientation.lock(pref.orientation)}catch{}
@@ -627,11 +651,16 @@ async function exitFullscreen(){
 async function leave(viaBack=false){
  if(!showing)return;
  const fromFullscreen=backOnExit||document.fullscreenElement===player;
+ if(document.fullscreenElement===player){
+  // Keep the player usable if the browser refuses to exit.
+  await exitFullscreen();
+  if(!showing||document.fullscreenElement===player)return
+ }
  showing=false;seq++;backOnExit=false;transport.hidden=unlock.hidden=true;clearTimeout(timer);clearTimeout(watcher);clearTimeout(lockTimer);clearTimeout(hudTimer);$('#hud').hidden=true;
  if(wake){wake.release().catch(()=>{});wake=null}
  // Keep the player over the editor until the normal viewport has returned.
- if(document.fullscreenElement===player)await exitFullscreen();
- if(fromFullscreen&&!document.hidden&&innerWidth!==editorWidth)await settleExit();
+ fitScreen(false);setTheme(editorColour);
+ if(fromFullscreen&&!document.hidden)await settleExit();
  refreshGuard();
  if(homeDraft){const savedDraft=homeDraft;homeDraft=null;
    if(viaBack||playlist||savedDraft.cfg.text!==c.text&&savedDraft.demo===false){setDraft(savedDraft.cfg,savedDraft.id);data.demo=savedDraft.demo;persist()}
@@ -640,8 +669,9 @@ async function leave(viaBack=false){
  previewPause=false;layoutEditor();update();pre.reset();if(stale)syncStorage();
 }
 function syncFullscreen(){
- const button=transport.querySelector('[data-act=fullscreen]');if(!button)return;
  const full=document.fullscreenElement===player;
+ fitScreen(full||appFullscreen());
+ const button=transport.querySelector('[data-act=fullscreen]');if(!button)return;
  const label=full?'Exit fullscreen':'Enter fullscreen';
  button.title=label;button.setAttribute('aria-label',label);
  button.innerHTML=icon(full?'shrink':'screen')+'<span>'+label+'</span>'

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101114">
 <title>Useful Apps · justhalf</title>
-<meta name="description" content="Lightweight, ad-free tools for your phone. Open LED Banner in your browser or install it on Android.">
+<meta name="description" content="Lightweight, ad-free tools for your phone. Use LED Banner in your browser or install it on Android or iPhone.">
 <link rel="canonical" href="https://apps.justhalf.page/">
 <link rel="icon" href="./favicon.png" type="image/png" sizes="32x32">
 <link rel="icon" href="./mark.svg?v=jh" type="image/svg+xml" sizes="any">
@@ -13,7 +13,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="justhalf">
 <meta property="og:title" content="Useful Apps">
-<meta property="og:description" content="Lightweight, ad-free tools for your phone. Open LED Banner in your browser or install it on Android.">
+<meta property="og:description" content="Lightweight, ad-free tools for your phone. Use LED Banner in your browser or install it on Android or iPhone.">
 <meta property="og:url" content="https://apps.justhalf.page/">
 <meta property="og:image" content="https://apps.justhalf.page/directory-jh.png">
 <meta property="og:image:type" content="image/png">
@@ -48,7 +48,8 @@ main>p{margin:.5rem 0 clamp(1.4rem,3.5vh,2rem);font-size:clamp(.975rem,2vw,1.125
 h2{font-size:1.35rem;line-height:1.2;letter-spacing:-.04em;overflow-wrap:break-word}
 .arrow{color:var(--blue);width:1.32rem;height:1.32rem;stroke-width:2.1;transition:transform .15s}
 .info p{grid-column:1/-1;text-wrap:pretty;line-height:1.42;letter-spacing:-.012em;overflow-wrap:anywhere}
-details{margin:1rem auto 2rem;color:#dcdee5;border-top:1px solid #292c32}
+details{margin:1rem auto 0;color:#dcdee5;border-top:1px solid #292c32}
+details+details{margin:0 auto 2rem}
 summary{gap:.65rem;list-style:none;padding:1.18rem 0;font-weight:600;letter-spacing:-.015em;min-height:48px;width:100%}
 summary::-webkit-details-marker{display:none}
 summary svg:first-child{color:var(--soft)}
@@ -78,7 +79,7 @@ li a{text-underline-offset:3px}
  .info p{font-size:.94rem}
  .info img{width:1.58rem}
  .arrow{width:1.25rem;height:1.25rem}
- details{margin:.9rem auto 1rem;font-size:.94rem}
+ details{margin-top:.9rem;font-size:.94rem}
  summary{padding:.95rem 0}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -233,8 +234,21 @@ li a{text-underline-offset:3px}
   </summary>
   <ol>
    <li>Open <a href="./led/">LED Banner</a> in Chrome while online.</li>
-   <li>Tap the gear and wait for <strong>Ready offline</strong>.</li>
-   <li>Tap <strong>Install LED Banner</strong>. If it’s missing, open Chrome’s <strong>⋮</strong> menu and look for <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li>
+   <li>Tap the gear, wait for <strong>Ready offline</strong>, then tap <strong>Install LED Banner</strong>.</li>
+   <li>If the button is missing, open Chrome’s <strong>⋮</strong> menu and choose <strong>Install and create shortcut → Install</strong> or <strong>Add to Home screen → Install app</strong>.</li>
+  </ol>
+ </details>
+ <details>
+  <summary>
+   <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V2m-5 5 5-5 5 5M7 10H4v11h16V10h-3"/></svg>
+   How to install on iPhone
+   <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+  </summary>
+  <ol>
+   <li>Open <a href="./led/">LED Banner</a> in Safari.</li>
+   <li>Tap <strong>Share</strong> in the toolbar or page menu, then <strong>Add to Home Screen</strong>. If it’s missing, tap <strong>Edit Actions</strong> at the bottom.</li>
+   <li>Turn on <strong>Open as Web App</strong> if shown, then tap <strong>Add</strong>.</li>
+   <li>Tap the new Home Screen icon while online. Tap the gear and wait for <strong>Ready offline</strong>.</li>
   </ol>
  </details>
 </main>
