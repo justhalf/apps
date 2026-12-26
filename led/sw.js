@@ -1,6 +1,6 @@
 // Bump VERSION and the matching label in app.js for every release.
 'use strict';
-const VERSION = '1.0.7';
+const VERSION = '1.0.8';
 const scope = self.registration.scope;
 const prefix = 'led-banner:' + scope + ':';
 const release = prefix + VERSION + '-e2';

@@ -2,7 +2,6 @@
 'use strict';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),copy=x=>JSON.parse(JSON.stringify(x)),clamp=(x,l=0,h=100)=>Math.min(h,Math.max(l,x)),id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const paths={
-shrink:'M9 4v5H4m11-5v5h5M4 15h5v5m11-5h-5v5',
 history:'M3 11a9 9 0 1 1 2.4 7M3 4v7h6M12 7v5l3 2',gear:'M10 2h4l.6 2.5 2.2.9 2.3-1.2 2.7 2.7-1.2 2.3.9 2.2 2.2.5v3.4l-2.4.7-.9 2.1 1.1 2.1-2.7 2.7-2.2-1.2-2.1.8-.6 2.4h-3.8l-.7-2.4-2.1-.8-2.2 1.2-2.7-2.7 1.2-2.1L2.7 16l-2.4-.6V12l2.4-.6.9-2.2-1.2-2.3 2.7-2.7 2.2 1.2 2.1-.9Z M16 13.5a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
 home:'M3 10 12 3l9 7v10H3ZM9 20v-7h6v7',close:'M6 6l12 12M6 18 18 6',plus:'M12 4v16M4 12h16',minus:'M4 12h16',left:'M20 12H4m6-6-6 6 6 6',right:'M4 12h16m-6-6 6 6-6 6',up:'M12 20V4m-6 6 6-6 6 6',down:'M12 4v16m-6-6 6 6 6-6',bounce:'M3 12h18m-5-5 5 5-5 5M8 7l-5 5 5 5',still:'M4 5v14m16-14v14M8 9h8m-8 6h8',caret:'m9 6 6 6-6 6',drop:'m6 9 6 6 6-6',back:'m15 6-6 6 6 6',plusbox:'M5 4h14q2 0 2 2v13q0 2-2 2H5q-2 0-2-2V6q0-2 2-2ZM8 12.5h8M12 8.5v8',screen:'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',pause:'M8 5v14m8-14v14',play:'m6 4 13 8-13 8Z',swap:'M3 8h17l-4-4M21 16H4l4 4',save:'M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1Z',folder:'M3 19V5h7l2 3h9v11H3ZM3 11h18',sliders:'M3 7h4m4 0h10M3 17h10m4 0h4M7 5v4h4V5ZM13 15v4h4v-4Z',type:'M4 7V4h16v3M12 4v16M8 20h8',layers:'m2 7 10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5',enter:'M20 5v10H4m6-6-6 6 6 6',share:'M9 7l3-4 3 4M12 3v12M7 10H4v11h16V10h-3',download:'M12 3v12M7 10l5 5 5-5M4 15v5h16v-5',dots:'M5 12h.1M12 12h.1m6.9 0h.1',star:'m12 2 3.1 6.6 7 .8-5.2 5L18 22l-6-3.7L5.6 22l1.5-7.6-5.2-5 7-.8Z',edit:'m4 15 12-12 5 5-12 12-6 1Zm9-9 5 5',copy:'M4 16V3h12M8 8h13v13H8Z',trash:'M3 6h18m-15 0 1 15h10l1-15M9 6V3h6v3m-5 4v7m4-7v7',tick:'m4 13 5 5L20 6',restart:'M3 11a9 9 0 1 1 2 7M3 4v7h6',lock:'M5 10h14v11H5Zm3 0V7a4 4 0 0 1 8 0v3M12 14v3',unlock:'M5 10h14v11H5Zm3 0V7a4 4 0 0 1 8 0M12 14v3',next:'m5 5 11 7-11 7Zm14 0v14',prev:'m19 5-11 7 11 7ZM5 5v14',sun:'M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4.2 4.2l1.5 1.5m12.6 12.6 1.5 1.5M4.2 19.8l1.5-1.5M18.3 5.7l1.5-1.5',speed:'M4 19a10 10 0 1 1 16 0H4ZM12 14l5-6',palette:'M13 2A10 10 0 1 0 12 22c4 0-.6-5.4 3-6 5 0 7-1 7-5a9 9 0 0 0-9-9M6 13h.2M8 8h.2M13 6h.2M17 10h.2',list:'M3 5h18M3 12h10M3 19h10m4-8 5 4-5 4Z',phone:'M5 2h14v20H5Zm5 17h4',pin:'m8 3 13 13m-12-12-3 7-3 2 8 8 2-3 7-3M7 17l-5 5',info:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 11v6m0-10v.3',rotate:'M4 9 10 3l10 10-6 6ZM3 14v6h6m12-10V4h-5'};
 function icon(n,s=21,fill=false){return '<svg width="'+s+'" height="'+s+'" viewBox="'+(n==='gear'?'-2 -1 28 28':'0 0 24 24')+'" aria-hidden="true" fill="'+(fill||n==='play'?'currentColor':'none')+'" stroke="currentColor" stroke-width="'+(n==='dots'?4:n==='pause'?3.4:1.85)+'" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[n]+'"/></svg>'}
@@ -10,9 +9,18 @@ function btn(act,label,cls='',arg='',tip='',extra=''){return '<button type="butt
 const ib=(a,n,t,arg='',s=21,cls='')=>btn(a,icon(n,s),'ico '+cls,arg,t),tail='<span class="tail">'+icon('caret',17)+'</span>',menu=(a,i,l,t='',v='',cl='')=>btn(a,icon(i,20)+'<span>'+esc(l)+(t?'<small>'+esc(t)+'</small>':'')+'</span>'+tail,'menuitem '+cl,v);
 function gridPic(rows,s=24,r=1){let html='';rows.forEach((row,y)=>[...row].forEach((v,x)=>{if(v==='1')html+='<rect x="'+(x*4+.5)+'" y="'+(y*4+.5)+'" width="3.15" height="3.15" rx="'+r+'" fill="currentColor"/>'}));return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 '+(rows[0].length*4)+' '+(rows.length*4)+'" aria-hidden="true">'+html+'</svg>'}
 const base={text:'HELLO!',style:'dots',fg:'#FFBB3B',fg2:'#FD4E81',bg:'#060708',bg2:'#202040',paint:'solid',bgGradient:false,angle:0,parts:[],font:'condensed',bold:true,italic:false,outline:0,outlineColor:'#FFFFFF',hollow:false,spacing:1,leading:10,align:'center',rtl:'auto',size:60,autoSize:false,dot:5,gap:23,unlit:true,glow:35,dir:'left',speed:30,loopGap:15,delay:0,once:false,mirror:false,rotate:false,effect:'none',interval:1.5};
-const VERSION='1.0.7';
+const VERSION='1.0.8';
 const rootURL=new URL('./',location.href);
 const STORE='led-banner:v1:'+rootURL.pathname;
+// The camera belongs to this device, so keep its correction out of exported banners.
+const cutoutKey=STORE+':cutout',cutout={edge:'auto',depth:32};
+const cameraEdges={auto:'Automatic',top:'Top',right:'Right',bottom:'Bottom',left:'Left'};
+try{
+ const saved=JSON.parse(localStorage.getItem(cutoutKey));
+ if(saved&&typeof saved.edge==='string'&&Object.hasOwn(cameraEdges,saved.edge)&&Number.isInteger(saved.depth)&&saved.depth>=1&&saved.depth<=96){
+  cutout.edge=saved.edge;cutout.depth=saved.depth
+ }
+}catch{}
 const defaults={draft:copy(base),demo:true,pref:{orientation:'landscape',bright:100,awake:true,startup:'editor',favourite:'',repeat:true,autoAdvance:true},items:[],history:[],queue:[],styles:[]};
 const launchNames={editor:'Open editor',last:'Show last',favourite:'Show favourite',playlist:'Play playlist'};
 let data=copy(defaults),durable=true,blocked=false,lastWrite=null,pendingRestore=null,stale=false;
@@ -144,7 +152,7 @@ function pick(k,opts,o=c){return '<div class="pills" data-opts="'+k+'">'+Object.
 function select(k,l,opts,o=c){return '<label><div class="caption" style="margin:0 0 8px">'+l+'</div><select data-key="'+k+'">'+Object.entries(opts).map(([v,t])=>'<option value="'+esc(v)+'" '+(o[k]===v?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select></label>'}
 function range(k,l,min,max,step=1,unit='',o=c){return '<div class="sheetRange"><div class="between"><label for="r_'+k+'">'+l+'</label><span class="rangeValue" data-val="'+k+'" data-unit="'+unit+'">'+o[k]+unit+'</span></div>'+rail(k,l,min,max,step,o)+'</div>'}
 function rail(k,l,min,max,step=1,o=c){return '<div class="rail" data-rail="'+k+'">'+ib('inc','minus','Decrease '+l,k+'|-1',18)+'<input type="range" aria-label="'+l+'" id="r_'+k+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+o[k]+'" data-key="'+k+'">'+ib('inc','plus','Increase '+l,k+'|1',18)+'</div>'}
-function getObj(k){return Object.prototype.hasOwnProperty.call(pref,k)?pref:c}
+function getObj(k){return k==='edge'||k==='depth'?cutout:Object.prototype.hasOwnProperty.call(pref,k)?pref:c}
 function syncRails(){$$('input[type=range]').forEach(e=>{let v=getObj(e.dataset.key)[e.dataset.key];e.value=v;e.style.setProperty('--pct',100*(v-e.min)/(e.max-e.min)+'%')});$$('[data-val]').forEach(e=>e.textContent=getObj(e.dataset.val)[e.dataset.val]+(e.dataset.unit||''))}
 function ctl(key,name,inner,num=true){return '<div class="control" id="'+key+'"><span class="title">'+name+'</span>'+(num?'<span class="num" data-val="'+key+'"></span>':'')+inner+'</div>'}
 function init(){
@@ -277,13 +285,21 @@ function paintSheet(keep=true){
    menu('open','phone','Install & share','Android, iPhone and offline access','installHelp')+
    menu('open','save','Backup & restore','Export or import all banners and settings','backup')+'</div>'+
   group('Banner orientation')+pick('orientation',{auto:'Auto',landscape:'Landscape',portrait:'Portrait'},pref)+
+  menu('open','phone','Camera cutout',cutout.edge==='auto'?'Automatic':cameraEdges[cutout.edge]+' · '+cutout.depth+' px','cutout')+
   range('bright','Banner brightness',10,100,1,'%',pref)+subtitle('Adjusts the banner only. Use your phone’s brightness slider to brighten the screen.')+
   toggle('awake','Keep screen awake',navigator.wakeLock?'Keep the screen on during playback when the browser allows it.':'Unavailable in this browser. Check your phone’s screen timeout.',pref)+
   menu('open','info','Gesture guide','Playback controls and editing','guide')+subtitle(durable?'Saved on this device in this browser.':warning);
  break;
+ case 'cutout':
+  title='Camera cutout';
+  content=subtitle('The banner leaves the camera area clear automatically. If text still crosses the camera, choose its edge with the phone held upright.')+
+   select('edge','Camera edge in portrait',cameraEdges,cutout)+
+   (cutout.edge==='auto'?'':range('depth','Minimum clearance',1,96,1,' px',cutout)+subtitle('Increase until the camera clears the text. This margin follows the phone as it turns.'))+
+   subtitle('Only affects playback on this device. Choose Automatic to reset.');
+  break;
  case 'guide':
  title='Gesture guide';content=[
- ['Tap the banner','Show or hide controls. They disappear after three seconds.'],['Fullscreen','If available, tap the corners beside the lock to switch fullscreen on or off. Fullscreen can hide the status bar. Edit or Back returns to the editor.'],['Swipe up or down','Adjust brightness on the left and speed on the right.'],['Swipe sideways','Switch saved banners or playlist entries. Turn off Auto-advance to keep a banner playing until you swipe.'],['Pinch','Resize the text.'],['Drag while paused','Move the text along its scroll direction.'],['Hold to unlock','Touch and hold for three quarters of a second.'],['Edit text','Enter shows the sign. Shift + Enter or the return button adds a line.'],['Choose a shortcut','Hold a saved banner and choose Use for Show favourite.']].map(([a,b])=>'<p><strong>'+a+'</strong><small>'+b+'</small></p>').join('');break;
+ ['Tap the banner','Show or hide controls. They disappear after three seconds.'],['Fullscreen','Show enters fullscreen where supported. Tap the sign for controls. Edit or Back returns to the editor.'],['Swipe up or down','Adjust brightness on the left and speed on the right.'],['Swipe sideways','Switch saved banners or playlist entries. Turn off Auto-advance to keep a banner playing until you swipe.'],['Pinch','Resize the text.'],['Drag while paused','Move the text along its scroll direction.'],['Hold to unlock','Touch and hold for three quarters of a second.'],['Edit text','Enter shows the sign. Shift + Enter or the return button adds a line.'],['Choose a shortcut','Hold a saved banner and choose Use for Show favourite.']].map(([a,b])=>'<p><strong>'+a+'</strong><small>'+b+'</small></p>').join('');break;
  case 'styles':
  title='Saved styles';content=subtitle('Keep the font, colours and motion for a different message.')+'<div class="combo"><input id="styleName" class="field" aria-label="Style name" maxlength="36" value="'+styles[c.style]+' '+(data.styles.length+1)+'">'+action('saveStyle','Save style')+'</div>'+data.styles.map(x=>'<div class="listRow">'+btn('applyStyle',itemLogo({...x.cfg,text:'A'})+'<span>'+esc(x.name)+'<small>Apply to this message</small></span>','listInfo',x.id)+ib('deleteStyle','trash','Delete style',x.id)+'</div>').join('');break;
  case 'save':
@@ -375,6 +391,11 @@ function fieldChange(el){
  finishTyping();
  const k=el.dataset.key,obj=getObj(k);
  obj[k]=el.type==='checkbox'?el.checked:el.type==='range'?Number(el.value):el.value;
+ if(obj===cutout){
+  try{localStorage.setItem(cutoutKey,JSON.stringify(cutout))}catch{toast('Camera setting applies for this session only')}
+  if(k==='edge')paintSheet();else syncRails();
+  return
+ }
  if(k==='size')c.autoSize=false;
  update();
  if(sheet&&['paint','bgGradient','autoAdvance'].includes(k))paintSheet()
@@ -545,20 +566,24 @@ document.addEventListener('click',e=>{
  }
 });
 const stage=$('#stage'),player=$('#player'),plane=$('#plane'),transport=$('#transport'),unlock=$('#unlock');
+const overlay=$('#overlay'),startPrompt=$('#startPrompt'),cutoutStart=$('#cutoutStart'),cutoutEnd=$('#cutoutEnd');
 const viewport=$('meta[name=viewport]'),theme=$('meta[name=theme-color]');
 const editorView=viewport.content,playerView=editorView.replace('viewport-fit=contain','viewport-fit=cover'),editorColour=theme.content;
-let engine,paused=false,locked=false,timer,dim=100,orient=0,hudTimer,lockTimer,watcher,wake=null,queue=[],idx=0,playlist=false,remaining=0,stamp=0,seq=0,unlockStart=null,backOnExit=false,tapToFill=false;
+let engine,paused=false,locked=false,timer,dim=100,orient=0,hudTimer,lockTimer,watcher,wake=null,queue=[],idx=0,playlist=false,remaining=0,stamp=0,seq=0,unlockStart=null,backOnExit=false;
 unlock.innerHTML=icon('lock',16)+'Hold to unlock';
 function showHud(t,ms=950){clearTimeout(hudTimer);$('#hud').textContent=t;$('#hud').hidden=false;hudTimer=setTimeout(()=>$('#hud').hidden=true,ms)}
 function positionStage(){
  if(!showing)return;
  const w=player.clientWidth,h=player.clientHeight;
- orient=pref.orientation==='landscape'&&h>w?1:pref.orientation==='portrait'&&w>h?-1:0;
- if(plane.dataset.turn!==String(orient))plane.dataset.turn=orient;
+ const a=cutoutStart.getBoundingClientRect(),b=cutoutEnd.getBoundingClientRect();
+ const angle=screen.orientation?.angle??window.orientation??0;
+ const {turn,insets}=BannerEngine.layout(w,h,pref.orientation,[a.height,b.width,b.height,a.width],angle,cutout);
+ orient=turn;
+ overlay.style.inset=[insets.top,insets.right,insets.bottom,insets.left].map(v=>v+'px').join(' ');
  plane.style.width=orient?h+'px':'100%';plane.style.height=orient?w+'px':'100%';
  plane.style.transformOrigin='0 0';plane.style.transform=orient===1?'translateX('+w+'px) rotate(90deg)':orient===-1?'translateY('+h+'px) rotate(-90deg)':'none';
- if(engine)engine.resize();
- if(c.bgGradient)syncTheme()
+ if(engine)engine.setInsets(insets);
+ if(engine&&c.bgGradient)syncTheme()
 }
 async function takeWake(){
  if(!pref.awake||!showing||document.hidden||wake||!navigator.wakeLock)return;
@@ -617,16 +642,23 @@ function schedule(){
 function play(list=false,initial=false){
  if((list&&!data.queue.length)||showing||!c.text.trim())return;
  close();document.activeElement?.blur();$('#toast').hidden=true;
- stash();playlist=!!list;idx=0;queue=playlist?data.queue.map(x=>({key:x.id,sec:x.sec,cfg:copy(findItem(x.id).cfg)})):[{key:editingId,cfg:copy(c)},...data.items.filter(x=>x.id!==editingId&&JSON.stringify(c)!==JSON.stringify(x.cfg)).map(x=>({key:x.id,cfg:copy(x.cfg)}))];
+ playlist=!!list;idx=0;queue=playlist?data.queue.map(x=>({key:x.id,sec:x.sec,cfg:copy(findItem(x.id).cfg)})):[{key:editingId,cfg:copy(c)},...data.items.filter(x=>x.id!==editingId&&JSON.stringify(c)!==JSON.stringify(x.cfg)).map(x=>({key:x.id,cfg:copy(x.cfg)}))];
  showing=true;pre.pause(true);locked=paused=false;dim=pref.bright;player.hidden=false;$('#root').inert=true;
- // Edge-to-edge playback can keep the phone's status bar. Browser fullscreen hides it.
  viewport.content=playerView;
- positionStage();requestAnimationFrame(positionStage);engine=new BannerEngine(stage);setBanner();transport.hidden=true;unlock.hidden=true;takeWake();schedule();
  refreshGuard();
- const autoFill=!matchMedia('(pointer:coarse)').matches&&canFill();
- tapToFill=initial&&autoFill;
- if(tapToFill)showHud('Tap to enter fullscreen',1800);
- else if(autoFill)enterFullscreen()
+ transport.hidden=unlock.hidden=true;
+ // A launch from the OS may have no activation. Don't run the sign or playlist clock yet.
+ if(initial&&canFill()){
+  startPrompt.hidden=false;stage.hidden=true;positionStage();$('#startSign').focus({preventScroll:true})
+ }else startSign()
+}
+function startSign(){
+ if(engine||!showing)return;
+ startPrompt.hidden=true;stage.hidden=false;
+ if(canFill())enterFullscreen();
+ stash();engine=new BannerEngine(stage);
+ positionStage();requestAnimationFrame(positionStage);
+ setBanner();takeWake();schedule()
 }
 function canFill(){
  return !appFullscreen()&&document.fullscreenEnabled!==false&&!!player.requestFullscreen
@@ -643,14 +675,10 @@ async function enterFullscreen(){
  // Back can win the race with a pending fullscreen request.
  if(!showing)return exitFullscreen();
  if(run!==seq)return;
- backOnExit=true;
- if(pref.orientation!=='auto'&&screen.orientation?.lock){
-  try{await screen.orientation.lock(pref.orientation)}catch{}
- }
+ backOnExit=true
 }
 async function exitFullscreen(){
  backOnExit=false;
- try{screen.orientation?.unlock()}catch{}
  try{await document.exitFullscreen()}catch{
   if(showing&&document.fullscreenElement===player){backOnExit=true;showHud('Could not exit fullscreen')}
  }
@@ -671,23 +699,15 @@ async function leave(viaBack=false){
  if(homeDraft){const savedDraft=homeDraft;homeDraft=null;
    if(viaBack||playlist||savedDraft.cfg.text!==c.text&&savedDraft.demo===false){setDraft(savedDraft.cfg,savedDraft.id);data.demo=savedDraft.demo;persist()}
  }
- locked=false;engine.destroy();engine=null;stage.width=stage.height=1;player.hidden=true;$('#root').inert=false;points.clear();gesture=null;
+ locked=false;startPrompt.hidden=true;stage.hidden=false;engine?.destroy();engine=null;stage.width=stage.height=1;player.hidden=true;$('#root').inert=false;points.clear();gesture=null;
  previewPause=false;layoutEditor();update();pre.reset();if(stale)syncStorage();
-}
-function syncFullscreen(){
- const full=document.fullscreenElement===player;
- const button=transport.querySelector('[data-act=fullscreen]');if(!button)return;
- const label=full?'Exit fullscreen':'Enter fullscreen';
- button.title=label;button.setAttribute('aria-label',label);
- button.innerHTML=icon(full?'shrink':'screen')+'<span>'+label+'</span>'
 }
 function updatePlayer(){
  const autoControl=playlist?'<div class="ctrl autoCtrl">'+btn('advanceMode','Auto <span class="miniToggle"></span>','advanceSwitch','','Auto-advance','aria-pressed="'+pref.autoAdvance+'"')+'</div>':'';
- transport.innerHTML='<div class="between"><div class="ctrl">'+btn('exit',icon('back',18)+(homeDraft?' Back':' Edit'))+'</div>'+autoControl+'<div class="ctrl">'+(canFill()?btn('fullscreen','','fsButton'):'')+ib('lock','lock','Lock screen')+'</div></div><div id="bar2">'+
+ transport.innerHTML='<div class="between"><div class="ctrl">'+btn('exit',icon('back',18)+(homeDraft?' Back':' Edit'))+'</div>'+autoControl+'<div class="ctrl">'+ib('lock','lock','Lock screen')+'</div></div><div id="bar2">'+
  '<div class="ctrl">'+ib('dimmer','minus','Dim')+'<span class="row">'+icon('sun',16)+'&nbsp;'+dim+'</span>'+ib('brighter','plus','Brighten')+'</div>'+
  '<div class="ctrl">'+(queue.length>1?ib('prev','prev','Previous banner'):'')+ib('restart','restart','Restart', '',18)+ib('pauseStage',paused?'play':'pause',paused?'Resume':'Pause','',22,'amber')+(queue.length>1?ib('next','next','Next banner'):'')+'</div>'+
  (c.dir==='still'?'':'<div class="ctrl">'+ib('slower','minus','Slower')+'<span class="row">'+icon('speed',16)+'&nbsp;'+c.speed+'</span>'+ib('faster','plus','Faster')+'</div>')+'</div>';
- syncFullscreen();
  for(const [action,d] of [['prev',-1],['next',1]]){
   let button=transport.querySelector('[data-act='+action+']');
   if(button)button.disabled=playlistEdge(d)
@@ -697,14 +717,14 @@ function reveal(v=true){clearTimeout(timer);transport.hidden=locked||!v;unlock.h
  if(v){if(!locked)updatePlayer();timer=setTimeout(()=>{transport.hidden=unlock.hidden=true},3000)}}
 function pauseTo(p){if(!p&&engine.isDone)engine.reset();paused=p;engine.pause(paused);stamp=performance.now();schedule();updatePlayer()}
 function playerAction(a,v){
+ if(!engine){
+  if(a==='startSign')startSign();
+  else if(a==='cancelStart')leave(true);
+  return
+ }
  if(locked){if(a==='unlock')reveal();return}
  switch(a){
  case 'exit':leave(true);return;
- case 'fullscreen':
-  // Only the sign resizes. No controls slide under the user's finger.
-  reveal(false);
-  if(document.fullscreenElement===player)exitFullscreen();else enterFullscreen();
-  return;
  case 'advanceMode':
   if(!playlist)return;
   pref.autoAdvance=!pref.autoAdvance;persist();restartTime();schedule();
@@ -726,12 +746,14 @@ unlock.onpointerleave=unlock.onpointerup=unlock.onpointercancel=clearUnlock;
 unlock.onkeydown=e=>{if(['Enter',' '].includes(e.key)&&!e.repeat){e.preventDefault();clearTimeout(timer);lockTimer=setTimeout(unlockNow,750)}};unlock.onkeyup=clearUnlock;
 let points=new Map(),gesture=null;
 function toPos(e){
- const x=e.clientX,y=e.clientY-player.clientTop;
- return orient===1?{x:y,y:player.clientWidth-x}:orient===-1?{x:player.clientHeight-y,y:x}:{x,y}
+ const x=e.clientX,y=e.clientY;
+ const u=orient===1?y:orient===-1?player.clientHeight-y:x;
+ const v=orient===1?player.clientWidth-x:orient===-1?x:y;
+ return {x:u-engine.left,y:v-engine.top}
 }
 const distance=()=>{let [a,b]=points.values();return Math.max(2,Math.hypot(a.x-b.x,a.y-b.y))};
 stage.onpointerdown=e=>{
- if(!showing||e.button!==0)return;
+ if(!showing||!engine||e.button!==0)return;
  stage.setPointerCapture(e.pointerId);let p=toPos(e);points.set(e.pointerId,p);
  if(points.size===1)gesture={...p,prev:p,mode:'',speed:c.speed,bri:dim,size:c.size,auto:c.autoSize};
  if(points.size===2){gesture.mode='pinch';gesture.gap=distance();gesture.size=c.autoSize?100:c.size}
@@ -740,19 +762,18 @@ stage.onpointermove=e=>{
  if(!gesture||!points.has(e.pointerId))return;
  const p=toPos(e),g=gesture;points.set(e.pointerId,p);
  let dx=p.x-g.x,dy=p.y-g.y;
- if(!g.mode&&Math.hypot(dx,dy)>9)g.mode=paused?'drag':Math.abs(dx)>Math.abs(dy)?'swipe':g.x<stage.clientWidth/2?'bright':'speed';
+ if(!g.mode&&Math.hypot(dx,dy)>9)g.mode=paused?'drag':Math.abs(dx)>Math.abs(dy)?'swipe':g.x<engine.w/2?'bright':'speed';
  if(locked)return;
  if(g.mode==='pinch'&&points.size===2){c.autoSize=false;c.size=clamp(Math.round(g.size*distance()/g.gap),20,100);engine.set(c);showHud('Size  '+c.size+'%')}
  if(g.mode==='drag'){engine.offset(['up','down'].includes(c.dir)?p.y-g.prev.y:p.x-g.prev.x)}
- if(g.mode==='bright'){dim=clamp(Math.round(g.bri-dy*130/stage.clientHeight),10,100);changeDim();showHud('Brightness  '+dim+'%')}
- if(g.mode==='speed'){if(c.dir!=='still'){c.speed=clamp(Math.round(g.speed-dy*100/stage.clientHeight),1,100);engine.set(c);showHud('Speed  '+c.speed)}else showHud('Still text')}
+ if(g.mode==='bright'){dim=clamp(Math.round(g.bri-dy*130/engine.h),10,100);changeDim();showHud('Brightness  '+dim+'%')}
+ if(g.mode==='speed'){if(c.dir!=='still'){c.speed=clamp(Math.round(g.speed-dy*100/engine.h),1,100);engine.set(c);showHud('Speed  '+c.speed)}else showHud('Still text')}
  g.prev=p
 };
 stage.onpointerup=e=>{
  if(!gesture||!points.has(e.pointerId))return;points.delete(e.pointerId);if(points.size)return;
  const g=gesture,p=toPos(e);gesture=null;
  if(!g.mode){
-  if(tapToFill){tapToFill=false;$('#hud').hidden=true;enterFullscreen()}
   reveal(locked||transport.hidden);return
  }
  if(locked)return;
@@ -760,16 +781,16 @@ stage.onpointerup=e=>{
  persist();if(!transport.hidden)reveal()
 };
 stage.onpointercancel=()=>{points.clear();gesture=null};
-document.addEventListener('visibilitychange',()=>{if(document.hidden)finishExit?.();if(!showing){if(!document.hidden)syncStorage();pre.pause(document.hidden||previewPause);return}if(!document.hidden){stamp=performance.now();takeWake();schedule()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)finishExit?.();if(!showing){if(!document.hidden)syncStorage();pre.pause(document.hidden||previewPause);return}if(engine&&!document.hidden){stamp=performance.now();positionStage();takeWake();schedule()}});
 document.addEventListener('fullscreenchange',()=>{
  if(!showing)return;
- // System Back still returns to editing. The in-player toggle keeps playing.
+ // System Back and Escape leave playback, even when the browser exits fullscreen first.
  if(backOnExit&&!document.fullscreenElement){leave(true);return}
- positionStage();syncFullscreen()
+ positionStage()
 });
 window.addEventListener('popstate',()=>{if(popping){popping=false;refreshGuard();return}if(showing)leave(true);else if(sheet)back();refreshGuard()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(showing)leave(true);else if(sheet)back();return}
- if(showing&&!locked&&e.target.tagName!=='BUTTON'&&[' ','ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();playerAction(e.key===' '?'pauseStage':e.key==='ArrowLeft'?'prev':'next')}});
+ if(showing&&engine&&!locked&&e.target.tagName!=='BUTTON'&&[' ','ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();playerAction(e.key===' '?'pauseStage':e.key==='ArrowLeft'?'prev':'next')}});
 // Android reports the viewport and the bar insets on separate frames.
 // Commit them together so the footer, editor rows and sheets share one layout.
 const bounds=$('#bounds'),root=$('#root'),settleMs=100;
@@ -783,7 +804,8 @@ function layoutEditor(){
  // Bars can overlay the screen or shorten it. Remember the smallest usable
  // rectangle for this orientation. Large reductions usually mean a keyboard
  // or split screen, so size to those temporarily without saving them.
- if(editorWidth!==innerWidth||phoneBounds?.height!==screen.height)phoneBounds=null;
+ const angle=screen.orientation?.angle??window.orientation;
+ if(editorWidth!==innerWidth||phoneBounds?.height!==screen.height||phoneBounds?.angle!==angle)phoneBounds=null;
  editorWidth=innerWidth;
  if(innerWidth===screen.width&&h>=screen.height*.8&&matchMedia('(pointer:coarse)').matches){
   if(phoneBounds){
@@ -791,7 +813,7 @@ function layoutEditor(){
    bottom=Math.min(bottom,phoneBounds.bottom);
    side=Math.max(side,phoneBounds.side)
   }
-  phoneBounds={height:screen.height,top,bottom,side}
+  phoneBounds={height:screen.height,angle,top,bottom,side}
  }
  root.style.setProperty('--vh',h+'px');
  root.style.setProperty('--head',top+'px');
@@ -818,10 +840,13 @@ function settleExit(){
  })
 }
 window.addEventListener('resize',viewportChanged);
+if(screen.orientation?.addEventListener)screen.orientation.addEventListener('change',viewportChanged);
+else window.addEventListener('orientationchange',viewportChanged);
 window.visualViewport?.addEventListener('resize',viewportChanged);
 if(window.ResizeObserver){
  new ResizeObserver(viewportChanged).observe(bounds);
- new ResizeObserver(positionStage).observe(player);
+ const watchStage=new ResizeObserver(positionStage);
+ for(const node of [player,cutoutStart,cutoutEnd])watchStage.observe(node);
 }
 const installed=()=>['standalone','fullscreen','minimal-ui'].some(m=>matchMedia('(display-mode: '+m+')').matches)||navigator.standalone===true;
 const appFullscreen=()=>matchMedia('(display-mode: fullscreen)').matches&&!document.fullscreenElement;
