@@ -135,6 +135,33 @@ button[aria-pressed=true] svg{stroke-width:2}
 .menuitem>span:not(.tail){min-width:0;flex:1}
 .menuitem small{line-height:1.45}
 #panel strong{overflow-wrap:anywhere}
+/* Range picker and native text selection share the same pending colours. */
+#partModes{flex:none;background:var(--bg)}
+#partModes button{min-height:44px;font-size:15px}
+#partHint{font-size:14px}
+#partGrid{display:flex;flex-wrap:wrap;gap:6px 3px;max-height:222px;overflow-y:auto;padding:4px;margin:-4px}
+#partGrid button{position:relative;flex:1 0 44px;max-width:80px;min-height:48px;padding:0 3px;border:1px solid #414650;border-radius:10px;background:#2a2d35;font-size:21px;overflow-wrap:anywhere}
+#partGrid button.wordStart{margin-inline-start:3px}
+@media(max-width:507px){
+ #partGrid{column-gap:6px}
+ #partGrid button{flex-basis:calc(20% - 8px);min-width:44px}
+}
+#partGrid .partBreak{flex-basis:100%}
+#partGrid button.on,#partTags button.current{background:#493820;color:#ffcf6a;border-color:#ffbf48}
+#partGrid button.endpoint{background:var(--accent);color:#261a04}
+#partGrid .endpoint::after{content:"";position:absolute;bottom:4px;width:5px;height:5px;background:currentColor;border-radius:50%}
+#partGrid .held::before{content:"✓";position:absolute;top:-4px;right:-3px;font:700 12px/16px Arial;width:16px;background:var(--accent);color:#261a04;border-radius:50%}
+#partGrid button:hover,#partModes button:hover{box-shadow:inset 0 0 0 2px #ffcf6a}
+#partText{cursor:text;user-select:text;-webkit-user-select:text;line-height:1.45;font-size:20px}
+#partText::selection{background:var(--accent);color:#261a04}
+#partTags{display:flex;gap:6px;flex-wrap:wrap;min-width:0}
+#partTags button{gap:8px;background:#2a2d35;border:1px solid #414650;max-width:100%;padding:0 9px}
+#partPicker .secondary{flex:none;gap:4px}
+#partPicker .swatchrow{padding:0 1px;grid-template-columns:repeat(8,minmax(0,1fr));column-gap:0}
+@media(max-width:389px){#partPicker .swatchrow{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#partPicker .swatchrow .on .disc{position:relative;display:grid;place-items:center}
+#partPicker .swatchrow .on .disc::after{content:"✓";font-weight:800;color:#101114;font-size:19px}
+#appliedParts>.secondary{width:100%;margin-top:8px}
 #panel select{min-width:0;max-width:100%;text-overflow:ellipsis}
 .status{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:32px;color:var(--sub);font-size:13px}
 .status [data-offline]{display:flex;align-items:center;gap:8px;color:var(--accent)}

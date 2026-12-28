@@ -9,7 +9,7 @@ function btn(act,label,cls='',arg='',tip='',extra=''){return '<button type="butt
 const ib=(a,n,t,arg='',s=21,cls='')=>btn(a,icon(n,s),'ico '+cls,arg,t),tail='<span class="tail">'+icon('caret',17)+'</span>',menu=(a,i,l,t='',v='',cl='')=>btn(a,icon(i,20)+'<span>'+esc(l)+(t?'<small>'+esc(t)+'</small>':'')+'</span>'+tail,'menuitem '+cl,v);
 function gridPic(rows,s=24,r=1){let html='';rows.forEach((row,y)=>[...row].forEach((v,x)=>{if(v==='1')html+='<rect x="'+(x*4+.5)+'" y="'+(y*4+.5)+'" width="3.15" height="3.15" rx="'+r+'" fill="currentColor"/>'}));return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 '+(rows[0].length*4)+' '+(rows.length*4)+'" aria-hidden="true">'+html+'</svg>'}
 const base={text:'HELLO!',style:'dots',fg:'#FFBB3B',fg2:'#FD4E81',bg:'#060708',bg2:'#202040',paint:'solid',bgGradient:false,angle:0,parts:[],font:'condensed',bold:true,italic:false,outline:0,outlineColor:'#FFFFFF',hollow:false,spacing:1,leading:10,align:'center',rtl:'auto',size:60,autoSize:false,dot:5,gap:23,unlit:true,glow:35,dir:'left',speed:30,loopGap:15,delay:0,once:false,mirror:false,rotate:false,effect:'none',interval:1.5};
-const VERSION='1.0.8';
+const VERSION='1.0.9';
 const rootURL=new URL('./',location.href);
 const STORE='led-banner:v1:'+rootURL.pathname;
 // The camera belongs to this device, so keep its correction out of exported banners.
@@ -181,7 +181,7 @@ function update(){
  $('#show').disabled=!c.text.trim();$$('[data-act=save],#previewButtons [data-act=show]').forEach(e=>e.disabled=!c.text.trim());
  $('#liveText').textContent=previewPause?'Paused':c.text.trim()?'Live preview':'Preview';
  let pp=$('[data-act=pausePreview]');pp.innerHTML=icon(previewPause?'play':'pause',16);pp.setAttribute('aria-label',(previewPause?'Play':'Pause')+' preview');pp.title=pp.getAttribute('aria-label');
- $('#preview').setAttribute('aria-label','Preview '+c.text);pre.set(c);pre.pause(previewPause||showing||document.hidden);persist();
+ $('#preview').setAttribute('aria-label','Preview '+c.text);pre.set(partPreview||c);pre.pause(previewPause||showing||document.hidden);persist();
 }
 function setDraft(cfg,key=''){data.demo=false;editingId=key;data.draft=c=copy(cfg);msg.value=c.text;fitMsg();previewPause=false;update();pre.reset()}
 function inputText(v){data.demo=false;if(c.text!==v){c.parts=[];if(c.paint==='parts')c.paint='solid'}c.text=v;fitMsg();update();pre.reset()}
@@ -189,8 +189,7 @@ msg.oninput=()=>inputText(msg.value);
 // The touch path dispatches click() directly. Unlike a mouse press, this
 // leaves the message field active even after the soft keyboard was dismissed.
 function finishTyping(){if(document.activeElement===msg)msg.blur()}
-msg.onfocus=()=>{if(data.demo){msg.select();requestAnimationFrame(()=>{if(data.demo&&document.activeElement===msg)msg.select()})}};
-msg.onclick=()=>{if(data.demo)msg.select()};
+// boot() selects the example once. Further clicks and arrow keys belong to the editor.
 msg.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(c.text.trim())play()}};
 pre.onEnd=()=>{if(!showing&&c.once&&pre.isDone){previewPause=true;update();$('#liveText').textContent='Finished'}};
 function togglePreview(){finishTyping();if(pre.isDone){previewPause=false;pre.reset()}else previewPause=!previewPause;update()}
@@ -198,7 +197,7 @@ let pvDrag=null;$('#preview').onpointerdown=e=>{if(!e.isPrimary)return;pvDrag={x
 $('#preview').onpointermove=e=>{if(!pvDrag||!e.isPrimary)return;let v=['up','down'].includes(c.dir),n=v?e.clientY:e.clientX,d=n-(v?pvDrag.y:pvDrag.x);if(!pvDrag.drag&&Math.abs(d)<6)return;pvDrag.drag=true;pre.offset(d);pvDrag.x=e.clientX;pvDrag.y=e.clientY};
 $('#preview').onpointerup=e=>{if(e.isPrimary&&pvDrag&&!pvDrag.drag)togglePreview();pvDrag=null};$('#preview').onpointercancel=()=>pvDrag=null;
 const findItem=k=>data.items.find(x=>x.id===k),lookup=k=>findItem(k)||data.history.find(x=>x.id===k);
-let focusPrev=null,buffColor='#F74342',advancedMode=false,popping=false;
+let focusPrev=null,buffColor='#F74342',advancedMode=false,popping=false,partPreview=null;
 function guardLayer(){
  if(popping)return;
  try{
@@ -222,8 +221,9 @@ function open(name,v='',replace=false){
  if(sheet&&!replace)trail.push([sheet,arg,$('#sc').scrollTop]);
  if(document.activeElement?.matches('input,textarea,select'))document.activeElement.blur();sheet=name;arg=v;paintSheet(false)
 }
-function close(){pendingRestore=null;sheet='';arg='';trail=[];$('#shade').hidden=true;coverEditor(false);refreshGuard();$('#sc').innerHTML='';$('#sf').innerHTML='';if(focusPrev?.isConnected)focusPrev.focus({preventScroll:true});focusPrev=null}
-function back(){if(sheet==='restore')pendingRestore=null;if(!trail.length)return close();let n=trail.pop();sheet=n[0];arg=n[1];paintSheet(false);$('#sc').scrollTop=n[2]}
+function discardPartPreview(){if(partPreview){partPreview=null;pre.set(c)}}
+function close(){discardPartPreview();pendingRestore=null;sheet='';arg='';trail=[];$('#shade').hidden=true;coverEditor(false);refreshGuard();$('#sc').innerHTML='';$('#sf').innerHTML='';if(focusPrev?.isConnected)focusPrev.focus({preventScroll:true});focusPrev=null}
+function back(){if(sheet==='restore')pendingRestore=null;if(!trail.length)return close();discardPartPreview();let n=trail.pop();sheet=n[0];arg=n[1];paintSheet(false);$('#sc').scrollTop=n[2]}
 function placeSheet(){
  if(!sheet)return;
  coverEditor(true);
@@ -246,6 +246,209 @@ function colourBody(k){
  (k==='fg'?select('paint','Text effect',paintTypes)+(c.paint==='gradient'?colourTool('fg2','Second colour')+range('angle','Gradient angle',0,360,5,'°'):c.paint==='parts'?menu('open','edit','Choose text to colour','','parts'):''):k==='bg'?toggle('bgGradient','Gradient background')+(c.bgGradient?colourTool('bg2','Second colour')+range('angle','Gradient angle',0,360,5,'°'):''):'')
 }
 function listRows(items,history=false){return items.map(x=>'<div class="listRow">'+btn('playSaved',itemLogo(x.cfg)+'<span>'+esc(x.name)+'<small>'+(x.draft?'Draft · ':'')+styles[x.cfg.style]+' · '+dirs[x.cfg.dir]+' '+(x.cfg.dir==='still'?'':x.cfg.speed)+'</small></span>','listInfo',x.id,'Show '+x.name)+(history?'':btn('fav',icon('star',19,x.fav),'ico '+(x.fav?'amber':''),x.id,x.fav?'Remove favourite':'Favourite'))+ib('editSaved','edit','Edit '+x.name,x.id,19)+ib('item','dots','Options for '+x.name,x.id)+'</div>').join('')}
+// Keep the UTF-16 offsets used by the renderer, textarea and saved banners.
+function partCharacters(text){
+ const chars=[];
+ if(typeof Intl!=='undefined'&&Intl.Segmenter){
+  for(const {segment,index} of new Intl.Segmenter().segment(text))
+   chars.push({start:index,end:index+segment.length});
+ }else{
+  // Older TV browsers may lack Segmenter. Keep marks, emoji modifiers and joined symbols together.
+  let i=0,join=false,flag=false;
+  for(const ch of text){
+   const regional=/[\u{1F1E6}-\u{1F1FF}]/u.test(ch);
+   if(i&&(join||flag&&regional||/[\p{M}\u200D\u{1F3FB}-\u{1F3FF}]/u.test(ch)))chars[chars.length-1].end+=ch.length;
+   else chars.push({start:i,end:i+ch.length});
+   join=ch==='\u200D';flag=regional&&!flag;i+=ch.length;
+  }
+ }
+ return chars.filter(r=>text.slice(r.start,r.end).trim());
+}
+function mountPartPicker(){
+ const panel=$('#partPicker'),text=c.text,chars=partCharacters(text);
+ const label=r=>text.slice(r.start,r.end);
+ let active=null,held=[],anchor=null,drag=null;
+ const undo=[];
+ const ranges=()=>active?[...held,active]:held;
+ // Multiple picks may overlap. Paint each span once without joining separate choices.
+ function mergedRanges(){
+  const merged=[];
+  for(const r of [...ranges()].sort((a,b)=>a.start-b.start)){
+   const last=merged[merged.length-1];
+   if(last&&r.start<last.end)last.end=Math.max(last.end,r.end);
+   else merged.push({...r});
+  }
+  return merged;
+ }
+ const row=chars.map((r,i)=>{
+  const gap=i?text.slice(chars[i-1].end,r.start):'';
+  const br=gap.includes('\n')?'<span class="partBreak"></span>':'';
+  return br+btn('partChar',esc(label(r)),gap&&!br?'wordStart':'',i,label(r)+' · '+(i+1),i?'tabindex="-1"':'');
+ }).join('');
+ panel.innerHTML=
+  '<div class="pills" id="partModes" role="group" aria-label="Selection method">'+btn('partMode','Pick range','','range')+btn('partMode','Highlight','','highlight')+'</div>'+
+  '<p class="note" id="partHint" aria-live="polite"></p>'+
+  '<div id="partGrid" dir="auto" role="group" aria-label="Choose first and last characters" aria-describedby="partHint">'+row+'</div>'+
+  '<textarea class="field" readonly hidden id="partText" dir="auto" aria-label="Highlight text to colour" aria-describedby="partHint"></textarea>'+
+  '<div class="between"><div id="partTags" aria-live="polite"></div>'+btn('holdPart',icon('plus',16)+'Add range','secondary')+btn('undoPart','Undo','secondary')+'</div>'+
+  '<div class="swatchrow">'+[3,2,1,10,7,5,4,0].map(i=>btn('partSwatch',disc(colours[i]),'',colours[i],colours[i])).join('')+'</div>'+
+  '<div class="combo"><input type="color" id="partColor" aria-label="Custom selection colour" value="'+buffColor+'">'+action('applyPart','Apply colour')+'</div>'+
+  '<div id="appliedParts"></div>';
+ const field=$('#partText'),grid=$('#partGrid'),keys=$$('#partGrid button'),tags=$('#partTags');
+ const add=$('[data-act=holdPart]'),revert=$('[data-act=undoPart]'),apply=$('[data-act=applyPart]');
+ field.value=text;
+ function applied(){
+  const list=$('#appliedParts');
+  list.hidden=!c.parts.length;
+  list.innerHTML=c.parts.map((p,i)=>'<div class="between">'+disc(p.color)+'<span class="ellipsis" dir="auto">'+esc(label(p))+'</span>'+ib('unpart','close','Remove colour',i)+'</div>').join('')+action('clearParts','Clear colours','','secondary');
+ }
+ function draw(){
+  const selected=ranges(),spans=mergedRanges();
+  $$('#partModes button').forEach(b=>setOn(b,(b.dataset.arg==='range')===field.hidden));
+  $('#partHint').textContent=!field.hidden?'Highlight a word, phrase or symbol.':
+   anchor!==null?'Choose the last character, or keep just this one.':
+   active?'Range selected. Pick again to replace it.':
+   held.length?'Pick the start of the next range.':'Pick the first character, then the last.';
+  if(!grid.hidden){
+   const starts=new Set(held.map(r=>r.start));
+   let j=0;
+   keys.forEach((b,i)=>{
+    const r=chars[i];
+    while(spans[j]&&spans[j].end<=r.start)j++;
+    const on=!!spans[j]&&spans[j].start<=r.start;
+    if(b.getAttribute('aria-pressed')!==String(on))setOn(b,on);
+    b.classList.toggle('endpoint',!!active&&(r.start===active.start||r.end===active.end));
+    b.classList.toggle('held',starts.has(r.start));
+   });
+  }
+  tags.innerHTML=selected.map((p,i)=>btn('dropPart','<span class="ellipsis" dir="auto">'+esc(label(p))+'</span>'+icon('close',15),p===active?'current':'',i,'Remove '+label(p)+' from selection')).join('')||
+   '<span class="note">'+(undo.length?'Colours updated':'No text selected')+'</span>';
+  apply.disabled=!selected.length;
+  revert.hidden=!!selected.length||!undo.length;
+  add.hidden=!revert.hidden;
+  add.disabled=!active||held.some(r=>r.start<=active.start&&r.end>=active.end)||
+   (spans.length===1&&spans[0].start===chars[0].start&&spans[0].end===chars[chars.length-1].end);
+  $$('[data-act=partSwatch]').forEach(b=>setOn(b,b.dataset.arg===buffColor));
+  // Only Apply changes the draft. Playback, backups and other tabs never see tentative colours.
+  partPreview=spans.length?{...c,paint:'parts',parts:c.parts.concat(spans.map(r=>({...r,color:buffColor})))}:null;
+  pre.set(partPreview||c);
+ }
+ function pickRange(a,b){
+  active={start:chars[Math.min(a,b)].start,end:chars[Math.max(a,b)].end};
+  anchor=null;draw();
+ }
+ function clearActive(){
+  active=null;anchor=null;
+  if(field.selectionStart!==field.selectionEnd)field.setSelectionRange(field.selectionEnd,field.selectionEnd);
+ }
+ // Observe the native caret without replacing the field or writing its selection back.
+ function readHighlight(){
+  if(field.hidden)return;
+  const a=field.selectionStart,b=field.selectionEnd;
+  const hits=a===b?[]:chars.filter(r=>r.end>a&&r.start<b);
+  const next=hits.length?{start:hits[0].start,end:hits[hits.length-1].end}:null;
+  if(next?.start===active?.start&&next?.end===active?.end)return;
+  active=next;anchor=null;draw();
+ }
+ for(const event of ['select','selectionchange','keyup','pointerup','click'])field.addEventListener(event,readHighlight);
+ // Chrome can move the selection outside a readonly textarea on Ctrl+Home/End.
+ field.onkeydown=e=>{
+  if(!(e.ctrlKey||e.metaKey)||!['Home','End'].includes(e.key))return;
+  e.preventDefault();
+  const edge=e.key==='Home'?0:field.value.length;
+  const fixed=e.shiftKey?(field.selectionDirection==='backward'?field.selectionEnd:field.selectionStart):edge;
+  field.setSelectionRange(Math.min(fixed,edge),Math.max(fixed,edge),edge<fixed?'backward':'forward');
+  field.scrollTop=edge?field.scrollHeight:0;
+  readHighlight();
+ };
+ function changeMode(highlight){
+  if(highlight===grid.hidden)return;
+  grid.hidden=highlight;field.hidden=!highlight;
+  if(highlight){
+   if(active)field.setSelectionRange(active.start,active.end);
+   field.focus({preventScroll:true});
+  }
+  draw();
+ }
+ function commit(parts,paint){
+  undo.push({parts:c.parts,paint:c.paint});
+  if(undo.length>10)undo.shift();
+  c.parts=parts;c.paint=paint;
+  applied();draw();update();
+ }
+ function applySelection(){
+  const selected=mergedRanges();
+  const parts=c.parts.filter(p=>!selected.some(r=>p.start===r.start&&p.end===r.end));
+  if(parts.length+selected.length>10000)return toast('Remove a colour before adding more.');
+  held=[];clearActive();
+  commit(parts.concat(selected.map(r=>({...r,color:buffColor}))),'parts');
+  toast('Colour applied');
+ }
+ function colour(value){buffColor=value.toUpperCase();$('#partColor').value=value;draw()}
+ $('#partColor').oninput=e=>colour(e.target.value);
+ panel.onclick=e=>{
+  const b=e.target.closest('button[data-act]');
+  if(!b||b.disabled)return;
+  e.stopPropagation();
+  const v=b.dataset.arg,n=Number(v);
+  switch(b.dataset.act){
+   case 'partMode':changeMode(v==='highlight');break;
+   case 'partChar':
+    if(anchor!==null)pickRange(anchor,n);
+    else{active=chars[n];anchor=n;draw()}
+    break;
+   case 'holdPart':held.push(active);clearActive();draw();break;
+   case 'dropPart':if(n===held.length)clearActive();else held.splice(n,1);draw();break;
+   case 'partSwatch':colour(v);break;
+   case 'applyPart':applySelection();break;
+   case 'undoPart':Object.assign(c,undo.pop());applied();draw();update();break;
+   case 'unpart':commit(c.parts.filter((_,i)=>i!==n),c.parts.length===1?'solid':c.paint);break;
+   case 'clearParts':commit([],'solid');break;
+  }
+ };
+ // Mouse drags can span buttons. Touch keeps its normal tap and scroll behaviour.
+ grid.onpointerdown=e=>{
+  const b=e.target.closest('button');
+  drag=b&&e.pointerType==='mouse'&&e.button===0?{start:Number(b.dataset.arg),last:b}:null;
+ };
+ grid.onpointermove=e=>{
+  const b=e.target.closest('button');
+  if(!drag||!(e.buttons&1)||!b||b===drag.last)return;
+  drag.last=b;drag.moved=true;pickRange(drag.start,Number(b.dataset.arg));
+ };
+ grid.onpointerup=()=>{
+  // A drag returning to its first key still produces a click in some browsers.
+  if(drag?.moved){
+   const consume=e=>{if(e.detail)e.stopPropagation()};
+   grid.addEventListener('click',consume,{once:true});
+   setTimeout(()=>grid.removeEventListener('click',consume),0);
+  }
+  drag=null;
+ };
+ grid.onpointercancel=()=>{drag=null};
+ let tabStop=keys[0];
+ grid.onfocusin=e=>{tabStop.tabIndex=-1;tabStop=e.target;tabStop.tabIndex=0};
+ grid.onkeydown=e=>{
+  const i=keys.indexOf(e.target);
+  if(i<0||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
+  let next;
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+   const rtl=getComputedStyle(grid).direction==='rtl';
+   next=keys[i+((e.key==='ArrowRight')!==rtl?1:-1)];
+  }else{
+   // Wrapped and explicit lines may have different numbers of characters.
+   const step=e.key==='ArrowDown'?1:-1,x=e.target.offsetLeft;
+   let j=i+step;
+   while(keys[j]&&keys[j].offsetTop===e.target.offsetTop)j+=step;
+   next=keys[j];
+   for(;keys[j]&&keys[j].offsetTop===next.offsetTop;j+=step){
+    if(Math.abs(keys[j].offsetLeft-x)<Math.abs(next.offsetLeft-x))next=keys[j];
+   }
+  }
+  if(next){e.preventDefault();next.focus()}
+ };
+ applied();draw();
+}
 function paintSheet(keep=true){
  let y=keep?$('#sc').scrollTop:0,title='',content='',foot='',layout=true;
  advancedMode=['advanced','fg','bg','fg2','bg2','outlineColor','type','led','motion','colour','effects','parts','segment','styles'].includes(sheet);
@@ -275,7 +478,9 @@ function paintSheet(keep=true){
  case 'effects':
  title='Colours & effects';content=select('paint','Text effect',paintTypes)+colourTool('fg','Text colour')+(c.paint==='gradient'?colourTool('fg2','Second text colour'):'')+menu('open','edit','Colour part of the text','Select a word or phrase','parts')+colourTool('bg','Background')+(c.bgGradient?colourTool('bg2','Second background colour'):'')+((c.paint==='gradient'||c.bgGradient)?range('angle','Gradient angle',0,360,5,'°'):'')+group('Animation')+pick('effect',{none:'Off',pulse:'Pulse',blink:'Blink'})+(c.effect!=='none'?range('interval','Time per cycle',.5,4,.1,' s'):'');break;
  case 'parts':
- title='Colour part of the text';content=subtitle('Select a word or phrase below, choose a colour, then apply it.')+'<textarea class="field" readonly id="partText" dir="auto" aria-label="Select text to colour">'+esc(c.text)+'</textarea><div class="combo"><input type="color" id="partColor" aria-label="Selection colour" value="'+buffColor+'">'+action('applyPart','Apply colour')+'</div><div class="swatchrow">'+colours.slice(0,6).map(x=>btn('partSwatch',disc(x),'',x,x)).join('')+'</div>'+(c.parts.length?c.parts.map((p,i)=>'<div class="between">'+disc(p.color)+'<span class="ellipsis">'+esc(c.text.slice(p.start,p.end))+'</span>'+ib('unpart','close','Remove colour',i)+'</div>').join('')+action('clearParts','Clear colours','','secondary'):'')+subtitle('Editing the message resets its individual colours.');break;
+ title='Colour part of the text';
+ content=c.text.trim()?'<div id="partPicker" class="stack"></div>'+subtitle('Editing the message resets its individual colours.'):subtitle('Type a message first.');
+ break;
  case 'motion':
  title='Motion';content=group('Direction')+'<div class="pills">'+Object.keys(dirs).map(k=>btn('dir',icon(k),c.dir===k?'on':'',k,dirs[k])).join('')+'</div>'+(c.dir!=='still'?(c.dir!=='bounce'?range('loopGap','Minimum gap between repeats',0,100,1,'%'):'')+range('delay','Pause at each end',0,5,.25,' s')+toggle('once','Scroll once and stop'):'')+toggle('mirror','Mirror horizontally')+toggle('rotate','Rotate 180°')+subtitle('Drag the preview to position the message. During playback, pause first to drag the text.');break;
  case 'settings':
@@ -379,7 +584,7 @@ function paintSheet(keep=true){
  $('#sc').style.setProperty('--safe',foot?'0px':'');
  placeSheet();syncRails();$('#sc').scrollTop=y;if(sheet==='settings'&&!navigator.wakeLock){let wake=$('[data-key=awake]');wake.checked=false;wake.disabled=true}
  if(sheet==='save'&&$('#makeShortcut').checked)$('#makeFav').checked=true;
- if(sheet==='parts'){let p=$('#partText');p.setSelectionRange(0,c.text.length)}
+ if(sheet==='parts'&&$('#partPicker'))mountPartPicker();
 }
 function changeColor(v){
  if(!/^#[0-9a-f]{6}$/i.test(v))return;
@@ -403,7 +608,6 @@ function fieldChange(el){
 document.addEventListener('input',e=>{
  let el=e.target;
  if(el.id==='hex'||el.id==='custom')changeColor('#'+el.value.replace(/^#/,''));
- if(el.id==='partColor')buffColor=el.value;
  if(el.dataset.key&&el.type==='range')fieldChange(el);
  if(el.dataset.dur!==undefined&&el.value){let q=data.queue[Number(el.dataset.dur)];if(q){q.sec=clamp(Math.round(Number(el.value)||1),1,600);persist()}}
 });
@@ -555,12 +759,6 @@ document.addEventListener('click',e=>{
  case 'toggle':c[v]=!c[v];update();paintSheet();break;
  case 'swatch':changeColor(v);break;
  case 'swap':[c.fg,c.bg]=[c.bg,c.fg];[c.fg2,c.bg2]=[c.bg2,c.fg2];update();break;
- case 'partSwatch':buffColor=v;$('#partColor').value=v;break;
- case 'applyPart':
- {let el=$('#partText'),start=el.selectionStart,end=el.selectionEnd;if(start===end)return toast('Select part of the message');
- c.paint='parts';c.parts=c.parts.filter(z=>z.start!==start||z.end!==end);c.parts.push({start,end,color:buffColor});update();paintSheet();toast('Colour applied');break}
- case 'unpart':c.parts.splice(n,1);if(!c.parts.length)c.paint='solid';update();paintSheet();break;
- case 'clearParts':c.parts=[];c.paint='solid';update();paintSheet();break;
  case 'reset':setDraft({...base,text:c.text},editingId);close();toast('Styling reset');break;
  case 'export':exportStill();break;
  }
