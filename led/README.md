@@ -6,6 +6,12 @@ A lightweight, ad-free scrolling sign for your phone. Type a message and tap **S
 
 Open [LED Banner](https://apps.justhalf.page/led/) in your browser. You can use it immediately or add it to your phone.
 
+### Keep the lights in place
+
+Choose **LED** or **Square**, then turn on **Advanced → LED & glow → Fixed grid**. The text moves in whole rows or columns as different lights turn on. Leave it off for smooth scrolling. You can hide the unlit dots or squares separately with **Show unlit LEDs**.
+
+Fixed grid skips redraws between steps, which can help on slower TV browsers. For fewer redraws, try **One colour** with **Animation** set to **Off** under **Colours & effects**.
+
 ### Colour part of a message
 
 Open **Advanced → Colours & effects → Colour part of the text**. **Pick range** opens first on every device. Click a character once for a single letter or symbol, or click the first and last characters of a phrase in either order. On a computer you can also drag across the character buttons or switch to **Highlight** to select text normally.
