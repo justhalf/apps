@@ -2,7 +2,7 @@
 'use strict';
 const clip=(n,a=0,b=1)=>Math.max(a,Math.min(n,b)), mod=(n,d)=>((n%d)+d)%d;
 function surface(w,h){const b=document.createElement('canvas');b.width=Math.max(1,Math.ceil(w));b.height=Math.max(1,Math.ceil(h));return b}
-const base={text:'',style:'dots',fg:'#FFAB38',fg2:'#ff4d76',bg:'#000000',bg2:'#101029',paint:'solid',bgGradient:false,angle:0,parts:[],font:'sans',bold:true,italic:false,outline:0,outlineColor:'#ffffdd',hollow:false,spacing:0,leading:10,align:'center',rtl:'auto',size:80,autoSize:false,dot:5,gap:24,unlit:true,glow:35,dir:'left',speed:35,loopGap:15,delay:0,once:false,mirror:false,rotate:false,effect:'none',interval:1.2};
+const base={text:'',style:'dots',fg:'#FFAB38',fg2:'#ff4d76',bg:'#000000',bg2:'#101029',paint:'solid',bgGradient:false,angle:0,parts:[],font:'sans',bold:true,italic:false,outline:0,outlineColor:'#ffffdd',hollow:false,spacing:0,leading:10,align:'center',rtl:'auto',size:80,autoSize:false,dot:5,gap:24,unlit:true,fixedGrid:false,glow:35,dir:'left',speed:35,loopGap:15,delay:0,once:false,mirror:false,rotate:false,effect:'none',interval:1.2};
 function grad(g,w,h,a,c,d){
   const x=Math.cos(a*Math.PI/180),y=Math.sin(a*Math.PI/180),r=(Math.abs(w*x)+Math.abs(h*y))*.5;
   const p=g.createLinearGradient(w/2-r*x,h/2-r*y,w/2+r*x,h/2+r*y);
@@ -45,7 +45,7 @@ class BannerEngine{
       this.raf=0;
       if(this.closed||!this.cfg||this.paused||document.hidden)return;
       const dt=Math.max(0,Math.min(.09,(now-this.last)/1000));this.last=now;
-      const running=!this.isDone;this.t+=dt; this.advance(dt); this.paint();if(running&&this.isDone&&this.onEnd)this.onEnd(); this.queue();
+      const running=!this.isDone;this.t+=dt; this.advance(dt); this.paint(true);if(running&&this.isDone&&this.onEnd)this.onEnd(); this.queue();
    };
    this.visibility=()=>{this.last=performance.now();this.queue()};
    document.addEventListener('visibilitychange',this.visibility);
@@ -265,9 +265,22 @@ class BannerEngine{
     this.pixels+=t.width*t.height;this.tiles.set(i,tile);
     return tile;
  }
- paint(){
+ paint(fromTick=false){
    if(this.closed||this.width<=1||this.height<=1)return;
    const c=this.cfg,g=this.ctx,w=this.w,h=this.h,r=this.r,v=this.vertical;
+   const lights=c.style==='dots'||c.style==='pixel',fixed=lights&&c.fixedGrid;
+   const still=c.dir==='still',dynamic=c.paint==='flow'||c.paint==='cycle';
+   const delta=this.distance,b=this.bounce,p=this.pitch;
+   // Snap only the travel. Keep the initial alignment and the continuous playback clock.
+   const origin=still?(w-this.bw)*(c.align==='center'?.5:c.align==='left'?0:1):b?0:this.anchor;
+   const travel=still?this.shift:b?Math.min(delta,this.period-delta)*(this.ext>this.span?-1:1):this.step*delta;
+   const pos=origin+(fixed?Math.round(travel/p)*p:travel);
+   const tintAlpha=c.effect==='blink'?(this.t%c.interval>c.interval*.56?.04:1):c.effect==='pulse'?.6+.4*Math.cos(2*Math.PI*this.t/c.interval):1;
+   if(fixed&&!dynamic){
+      // Settings, resizing and resets always repaint, even on the same cell.
+      if(fromTick&&pos===this.lastPos&&tintAlpha===this.lastAlpha)return;
+      this.lastPos=pos;this.lastAlpha=tintAlpha;
+   }
    const {width,height,left,top,crop}=this,flip=!!c.rotate!==!!c.mirror;
    // Paint the background across the glass. Mirror only within the safe area for the sign.
    const matrix=[flip?-r:r,0,0,c.rotate?-r:r,flip?width*r:0,c.rotate?height*r:0];
@@ -279,18 +292,13 @@ class BannerEngine{
       matrix[4]=(left+(flip?w:0))*r;matrix[5]=(top+(c.rotate?h:0))*r;
       g.save();g.resetTransform();g.beginPath();g.rect(...crop);g.clip();g.setTransform(...matrix);
    }
-   const still=c.dir==='still',dynamic=c.paint==='flow'||c.paint==='cycle';
-   const delta=this.distance,b=this.bounce;
-   const pos=still?(w-this.bw)*(c.align==='center'?.5:c.align==='left'?0:1)+this.shift:
-       b?Math.min(delta,this.period-delta)*(this.ext>this.span?-1:1):this.anchor+this.step*delta;
    const x=v?(w-this.bw)*.5:pos,y=v?pos:(h-this.bh)*.5;
-   if(this.grid&&c.unlit&&c.style!=='retro'){
-      const p=this.pitch,ox=mod(x,p)-p,oy=mod(y,p)-p;
+   if(lights&&c.unlit){
+      const ox=mod(fixed&&!v?origin:x,p)-p,oy=mod(fixed&&v?origin:y,p)-p;
       g.save();g.translate(ox,oy);g.scale(p/12,p/12);g.fillStyle=this.boardPattern(g);
       g.fillRect(0,0,(w+p)*12/p,(h+p)*12/p);g.restore();
    }
    if(!c.text){if(crop)g.restore();return}
-   const tintAlpha=c.effect==='blink'?(this.t%c.interval>c.interval*.56?.04:1):c.effect==='pulse'?.6+.4*Math.cos(2*Math.PI*this.t/c.interval):1;
    let ink=g;
    if(dynamic){
       if(!this.tint)this.tint=surface(this.canvas.width,this.canvas.height);

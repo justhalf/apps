@@ -5,7 +5,7 @@ const {readFileSync}=require('node:fs');
 const {runInNewContext}=require('node:vm');
 const window={devicePixelRatio:2.625};
 runInNewContext(readFileSync(require.resolve('../led/display.js'),'utf8'),
-  {window,document:{addEventListener(){}}});
+  {window,document:{addEventListener(){}},performance:{now:()=>1000},requestAnimationFrame:()=>1});
 const {BannerEngine}=window;
 
 // The camera is at the top when upright. Expected edges are in banner coordinates.
@@ -45,3 +45,57 @@ for(const [index,mode] of ['auto','landscape','portrait'].entries()){
     }
   });
 }
+
+// Trace the visible canvas independently of font rasterisation and the tile cache.
+function trace(config){
+  const grid=[],text=[];
+  const ctx={
+    measureText:()=>({width:70}),setTransform(){},fillRect(){},save(){},scale(){},restore(){},
+    translate:(x,y)=>grid.push([x,y]),drawImage:(_,x,y)=>text.push([x,y])
+  };
+  const engine=new BannerEngine({clientWidth:319,clientHeight:173,getContext:()=>ctx});
+  engine.boardPattern=()=>null;
+  engine.tile=()=>({x:0,y:0,w:engine.bw,h:engine.bh});
+  engine.set({text:'A',size:60,...config});
+  return {engine,grid,text};
+}
+
+for(const style of ['dots','pixel'])test(style+' with a fixed grid moves by whole cells',()=>{
+  for(const [dir,dx,dy] of [['left',-1,0],['right',1,0],['up',0,-1],['down',0,1],['bounce',1,0],['still',1,0]]){
+    const {engine,grid,text}=trace({style,dir,fixedGrid:true});
+    const p=engine.pitch,sign=dx||dy;
+    assert.equal(grid.length,1);
+    engine.offset(sign*.3*p);
+    assert.deepEqual(text.at(-1),text[0],dir);
+    engine.offset(sign*.4*p);
+    const [x,y]=text[0];
+    assert.deepEqual(text.at(-1),[x+dx*p,y+dy*p],dir);
+    assert.deepEqual(grid.at(-1),grid[0],dir);
+  }
+});
+
+test('smooth scrolling remains the default and other styles ignore fixed grid',()=>{
+  for(const style of ['dots','pixel','retro','solid','neon']){
+    const lights=style==='dots'||style==='pixel';
+    const {engine,grid,text}=trace(lights?{style}:{style,fixedGrid:true});
+    engine.tick(1010);
+    const dx=text[0][0]-text[1][0];
+    assert.ok(dx>0&&Math.abs(dx-engine.distance)<1e-6,style);
+    if(lights)assert.notDeepEqual(grid[1],grid[0]);
+  }
+});
+
+test('fixed grid skips identical frames without freezing motion or effects',()=>{
+  const {engine,grid,text}=trace({fixedGrid:true,unlit:false});
+  engine.tick(1010);
+  assert.ok(engine.distance>0);
+  assert.equal(text.length,1);
+  engine.tick(1070);
+  assert.equal(text.length,2);
+  assert.deepEqual(grid,[]);
+  engine.set({...engine.cfg,effect:'pulse'});
+  assert.equal(text.length,3);
+  engine.tick(1071);
+  assert.equal(text.length,4);
+  assert.deepEqual(text[3],text[2]);
+});

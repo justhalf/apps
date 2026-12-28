@@ -6,7 +6,8 @@ const {join}=require('node:path');
 let chromium;
 try{({chromium}=require('playwright'))}catch(e){if(e.code!=='MODULE_NOT_FOUND')throw e}
 
-test('LED colour ranges and native text selection',{skip:!chromium&&'Playwright is optional'},async t=>{
+const browserOptions={skip:!chromium&&'Playwright is optional'};
+async function openBanner(t){
   const browser=await chromium.launch({executablePath:process.env.CHROME_PATH});
   t.after(()=>browser.close());
   const page=await browser.newPage({serviceWorkers:'block'});
@@ -16,6 +17,60 @@ test('LED colour ranges and native text selection',{skip:!chromium&&'Playwright 
     if(!path.startsWith('/led/'))return route.abort();
     return route.fulfill({path:join(__dirname,'..',path==='/led/'?'/led/index.html':path)});
   });
+  await page.goto('http://led.test/led/');
+  return page;
+}
+
+test('Fixed grid is optional for LED and Square, including older banners',browserOptions,async t=>{
+  const page=await openBanner(t);
+  const fixed=page.getByRole('checkbox',{name:/^Fixed grid/});
+  const appearance=el=>[getComputedStyle(el).backgroundColor,getComputedStyle(el,'::before').transform];
+  async function openGrid(){
+    await page.click('#advanced');
+    await page.click('[data-act=open][data-arg=led]');
+  }
+  await openGrid();
+  assert.equal(await fixed.isChecked(),false);
+  const off=await fixed.evaluate(appearance);
+  const on=await page.locator('[data-key=unlit]').evaluate(appearance);
+  assert.notEqual(off[0],on[0]);
+  assert.notEqual(off[1],on[1]);
+
+  // Earlier releases stored both drafts and saved banners without this option.
+  await page.evaluate(()=>{
+    const key='led-banner:v1:/led/',state=JSON.parse(localStorage.getItem(key));
+    delete state.draft.fixedGrid;
+    state.draft.text='GATE 2';
+    state.items.push({id:'gate',name:'Gate',fav:false,cfg:state.draft});
+    localStorage.setItem(key,JSON.stringify(state));
+  });
+  await page.reload();
+  assert.equal(await page.inputValue('#msg'),'GATE 2');
+  await openGrid();
+  assert.equal(await fixed.isChecked(),false);
+  await fixed.check();
+  assert.deepEqual(await fixed.evaluate(appearance),on);
+  await page.reload();
+  await openGrid();
+  assert.ok(await fixed.isChecked());
+  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('led-banner:v1:/led/')).items[0].cfg);
+  assert.equal(saved.text,'GATE 2');
+  assert.equal(saved.fixedGrid,false);
+  const pick=style=>page.click('[data-arg="style|'+style+'"]');
+  await pick('pixel');
+  assert.ok(await fixed.isChecked());
+  await fixed.uncheck();
+  assert.deepEqual(await fixed.evaluate(appearance),off);
+  for(const style of ['retro','solid','neon']){
+    await pick(style);
+    assert.equal(await fixed.count(),0);
+  }
+  await pick('dots');
+  assert.equal(await fixed.isChecked(),false);
+});
+
+test('LED colour ranges and native text selection',browserOptions,async t=>{
+  const page=await openBanner(t);
   const grid=page.locator('#partGrid button'),field=page.locator('#partText');
   const button=name=>page.getByRole('button',{name,exact:true});
   const caret=()=>field.evaluate(async el=>{
@@ -34,7 +89,6 @@ test('LED colour ranges and native text selection',{skip:!chromium&&'Playwright 
     assert.ok(await button('Apply colour').isDisabled());
   }
 
-  await page.goto('http://led.test/led/');
   // The initial example may be preselected once. Further clicks must place the caret.
   const message=page.locator('#msg');
   await message.click();
