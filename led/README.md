@@ -6,6 +6,12 @@ A lightweight, ad-free scrolling sign for your phone. Type a message and tap **S
 
 Open [LED Banner](https://apps.justhalf.page/led/) in your browser. You can use it immediately or add it to your phone.
 
+### Colour part of a message
+
+Open **Advanced → Colours & effects → Colour part of the text**. **Pick range** opens first on every device. Click a character once for a single letter or symbol, or click the first and last characters of a phrase in either order. On a computer you can also drag across the character buttons or switch to **Highlight** to select text normally.
+
+To colour both hearts in **♥ Namehere ♥** with a TV pointer, click the first heart, **Add range**, then the last heart. Choose a colour and press **Apply colour**. Selecting both hearts without **Add range** includes the name. Switch between methods without losing your selection, or use the × on a selection to remove it. Editing the message resets individual colours.
+
 ## 2. Install on your phone
 
 ### Android
@@ -29,6 +35,7 @@ Use two obvious test messages so you can see whether the app picks the right one
 | Test | Steps and expected result |
 | --- | --- |
 | Editor and keyboard | Type **GATE 1**, dismiss the keyboard, tap **Neon**, then choose a typeface under **Font & layout**. The preview changes and the keyboard stays closed. |
+| Text colours | Try the two hearts above. Check both after reopening. Switch to **Highlight**, click inside the name and use the arrow keys and Shift to select letters. The caret should stay where you place it. |
 | Favourite | Tap **Save**, switch on **Use for Show favourite** and tap **Save banner**. Use the × in the message field to start a fresh message. Save **GATE 2** in a different colour. Both signs should appear under **Saved**. |
 | System bars | Open the installed app and a browser tab. Check the editor in each orientation your phone allows. On Android, check the clock and navigation buttons. Tap **Show**, then tap the sign to reveal controls. Both system bars should stay hidden if fullscreen is supported. Tap **Edit** or **Back** to restore the editor. |
 | Camera cutout | Try **Auto**, **Landscape** and **Portrait**. For each, hold the phone upright, upside down and on each side. Check that only the background crosses the camera strip, even with glowing text, LED dots and controls. Also flip the phone 180° between the two landscape positions. |
