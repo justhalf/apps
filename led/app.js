@@ -8,8 +8,8 @@ function icon(n,s=21,fill=false){return '<svg width="'+s+'" height="'+s+'" viewB
 function btn(act,label,cls='',arg='',tip='',extra=''){return '<button type="button" data-act="'+act+'" data-arg="'+esc(arg)+'" class="'+cls+'" '+(tip?'title="'+esc(tip)+'" aria-label="'+esc(tip)+'"':'')+' '+extra+'>'+label+'</button>'}
 const ib=(a,n,t,arg='',s=21,cls='')=>btn(a,icon(n,s),'ico '+cls,arg,t),tail='<span class="tail">'+icon('caret',17)+'</span>',menu=(a,i,l,t='',v='',cl='')=>btn(a,icon(i,20)+'<span>'+esc(l)+(t?'<small>'+esc(t)+'</small>':'')+'</span>'+tail,'menuitem '+cl,v);
 function gridPic(rows,s=24,r=1){let html='';rows.forEach((row,y)=>[...row].forEach((v,x)=>{if(v==='1')html+='<rect x="'+(x*4+.5)+'" y="'+(y*4+.5)+'" width="3.15" height="3.15" rx="'+r+'" fill="currentColor"/>'}));return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 '+(rows[0].length*4)+' '+(rows.length*4)+'" aria-hidden="true">'+html+'</svg>'}
-const base={text:'HELLO!',style:'dots',fg:'#FFBB3B',fg2:'#FD4E81',bg:'#060708',bg2:'#202040',paint:'solid',bgGradient:false,angle:0,parts:[],font:'condensed',bold:true,italic:false,outline:0,outlineColor:'#FFFFFF',hollow:false,spacing:1,leading:10,align:'center',rtl:'auto',size:60,autoSize:false,dot:5,gap:23,unlit:true,glow:35,dir:'left',speed:30,loopGap:15,delay:0,once:false,mirror:false,rotate:false,effect:'none',interval:1.5};
-const VERSION='1.0.9';
+const base={text:'HELLO!',style:'dots',fg:'#FFBB3B',fg2:'#FD4E81',bg:'#060708',bg2:'#202040',paint:'solid',bgGradient:false,angle:0,parts:[],font:'condensed',bold:true,italic:false,outline:0,outlineColor:'#FFFFFF',hollow:false,spacing:1,leading:10,align:'center',rtl:'auto',size:60,autoSize:false,dot:5,gap:23,unlit:true,fixedGrid:false,glow:35,dir:'left',speed:30,loopGap:15,delay:0,once:false,mirror:false,rotate:false,effect:'none',interval:1.5};
+const VERSION='1.0.10';
 const rootURL=new URL('./',location.href);
 const STORE='led-banner:v1:'+rootURL.pathname;
 // The camera belongs to this device, so keep its correction out of exported banners.
@@ -49,6 +49,7 @@ function checkedState(source) {
    else if(k==='parts')continue;
    else if(enums[k])out[k]=one(v,enums[k]);
    else if(limits[k])out[k]=bounded(v,...limits[k]);
+   else if(k==='fixedGrid'&&v===undefined)out[k]=false; // Banners and backups from before 1.0.10.
    else if(typeof base[k]==='boolean')out[k]=bool(v);
    else out[k]=colour(v);
   }
@@ -470,7 +471,8 @@ function paintSheet(keep=true){
  case 'led':
  title='LED & glow';content=pick('style',styles);
  if(['dots','pixel','retro'].includes(c.style))content+=range('dot',c.style==='dots'?'Dot size':'Pixel size',2,14,.5);
- if(['dots','pixel'].includes(c.style))content+=range('gap','Space between lights',0,60,1,'%')+toggle('unlit','Show unlit LEDs');
+ if(['dots','pixel'].includes(c.style))content+=range('gap','Space between lights',0,60,1,'%')+toggle('unlit','Show unlit LEDs')
+  +toggle('fixedGrid','Fixed grid','Lights stay in place as the text moves in steps.');
  if(['dots','pixel','neon'].includes(c.style))content+=range('glow','Glow',0,100,1,'%');
  if(c.style==='solid')content+=subtitle('Choose LED, Square, Retro or Neon above to adjust the effect.');break;
  case 'fg':case 'bg':case 'fg2':case 'bg2':case 'outlineColor':case 'segment':
