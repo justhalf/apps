@@ -139,6 +139,8 @@ button[aria-pressed=true] svg{stroke-width:2}
 .menuitem>span:not(.tail){min-width:0;flex:1}
 .menuitem small{line-height:1.45}
 #panel strong{overflow-wrap:anywhere}
+#pngPreview{align-self:center;width:100%;width:min(100%,70vh);border-radius:10px}
+#pngStatus{text-align:center}
 /* Range picker and native text selection share the same pending colours. */
 #partModes{flex:none;background:var(--bg)}
 #partModes button{min-height:44px;font-size:15px}

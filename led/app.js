@@ -9,7 +9,7 @@ function btn(act,label,cls='',arg='',tip='',extra=''){return '<button type="butt
 const ib=(a,n,t,arg='',s=21,cls='')=>btn(a,icon(n,s),'ico '+cls,arg,t),tail='<span class="tail">'+icon('caret',17)+'</span>',menu=(a,i,l,t='',v='',cl='')=>btn(a,icon(i,20)+'<span>'+esc(l)+(t?'<small>'+esc(t)+'</small>':'')+'</span>'+tail,'menuitem '+cl,v);
 function gridPic(rows,s=24,r=1){let html='';rows.forEach((row,y)=>[...row].forEach((v,x)=>{if(v==='1')html+='<rect x="'+(x*4+.5)+'" y="'+(y*4+.5)+'" width="3.15" height="3.15" rx="'+r+'" fill="currentColor"/>'}));return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 '+(rows[0].length*4)+' '+(rows.length*4)+'" aria-hidden="true">'+html+'</svg>'}
 const base={text:'HELLO!',style:'dots',fg:'#FFBB3B',fg2:'#FD4E81',bg:'#060708',bg2:'#202040',paint:'solid',bgGradient:false,angle:0,parts:[],font:'condensed',bold:true,italic:false,outline:0,outlineColor:'#FFFFFF',hollow:false,spacing:1,leading:10,align:'center',rtl:'auto',size:60,autoSize:false,dot:5,gap:23,unlit:true,fixedGrid:false,glow:35,dir:'left',speed:30,loopGap:15,delay:0,once:false,mirror:false,rotate:false,effect:'none',interval:1.5};
-const VERSION='1.0.10';
+const VERSION='1.0.11';
 const rootURL=new URL('./',location.href);
 const STORE='led-banner:v1:'+rootURL.pathname;
 // The camera belongs to this device, so keep its correction out of exported banners.
@@ -116,12 +116,15 @@ function showState(next){
 }
 addEventListener('storage',e=>{if(e.key===STORE||e.key===null){stale=true;syncStorage()}});
 addEventListener('pageshow',e=>{if(e.persisted)syncStorage()});
+function download(file,name){
+ const a=document.createElement('a'),u=URL.createObjectURL(file);
+ a.href=u;a.download=name;document.body.append(a);
+ a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);
+}
 function exportData(){
  const pack={format:'LED Banner',version:1,created:new Date().toISOString(),state:snapshot()};
  const file=new Blob([JSON.stringify(pack)],{type:'application/json'});
- const a=document.createElement('a'),u=URL.createObjectURL(file);
- a.href=u;a.download='LED-Banner-'+pack.created.slice(0,10)+'.json';document.body.append(a);
- a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);toast('Backup download started');
+ download(file,'LED-Banner-'+pack.created.slice(0,10)+'.json');toast('Backup download started');
 }
 $('#restoreFile').onchange=async e=>{
  const file=e.target.files[0];e.target.value='';
@@ -459,7 +462,12 @@ function paintSheet(keep=true){
  switch(sheet){
  case 'advanced':
  title='Advanced';layout=false;
- content=menu('open','type','Font & layout','Typeface, spacing, alignment and outline','type')+menu('open','layers','LED & glow','Dot size, gaps and grid','led')+menu('open','palette','Colours & effects','Gradients, multicolour text and pulse','effects')+menu('open','bounce','Motion','Loop spacing, pauses and mirror','motion')+menu('open','phone','Display & settings','Orientation, brightness and touch controls','settings')+menu('open','save','Saved styles','Reuse this look with another message','styles')+menu('open','list','Playlist',countLabel(data.queue.length),'playlist')+menu('export','download','Export PNG','Save the whole message as a still image')+menu('open','restart','Reset styling','Keep the current message','reset');break;
+ content=menu('open','type','Font & layout','Typeface, spacing, alignment and outline','type')+menu('open','layers','LED & glow','Dot size, gaps and grid','led')+menu('open','palette','Colours & effects','Gradients, multicolour text and pulse','effects')+menu('open','bounce','Motion','Loop spacing, pauses and mirror','motion')+menu('open','phone','Display & settings','Orientation, brightness and touch controls','settings')+menu('open','save','Saved styles','Reuse this look with another message','styles')+menu('open','list','Playlist',countLabel(data.queue.length),'playlist')+menu('export','download','Export PNG','Copy or save the whole message as a still image')+menu('open','restart','Reset styling','Keep the current message','reset');break;
+ case 'export':
+ title='Export PNG';
+ content='<canvas id="pngPreview" style="width:1920px;height:900px" role="img" aria-label="'+esc(c.text)+'"></canvas>'+
+  '<p class="note" id="pngStatus" role="status">Preparing image…</p>';
+ foot=action('copyImage',icon('copy',18)+'Copy Image','','secondary')+action('saveImage',icon('download',18)+'Save Image');break;
  case 'reset':
  title='Reset styling?';content=subtitle('Restore the original colours, type and movement. Your text and saved banners stay the same.');foot=action('back','Cancel','','secondary')+action('reset','Reset styling');break;
  case 'type':
@@ -587,6 +595,7 @@ function paintSheet(keep=true){
  placeSheet();syncRails();$('#sc').scrollTop=y;if(sheet==='settings'&&!navigator.wakeLock){let wake=$('[data-key=awake]');wake.checked=false;wake.disabled=true}
  if(sheet==='save'&&$('#makeShortcut').checked)$('#makeFav').checked=true;
  if(sheet==='parts'&&$('#partPicker'))mountPartPicker();
+ if(sheet==='export')mountExport();
 }
 function changeColor(v){
  if(!/^#[0-9a-f]{6}$/i.test(v))return;
@@ -655,12 +664,40 @@ function clearHold(){if(longTouch)clearTimeout(longTouch.timer);longTouch=null}
 document.addEventListener('pointermove',e=>{if(longTouch&&Math.hypot(e.clientX-longTouch.x,e.clientY-longTouch.y)>8)clearHold()});
 ['pointercancel','pointerup'].forEach(k=>document.addEventListener(k,clearHold));
 document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-act=playSaved],#player'))e.preventDefault()});
-function exportStill(){
- if(!c.text.trim())return toast('Type a message first');
- let a=document.createElement('canvas');a.style='position:fixed;left:-10000px;top:0;width:1920px;height:900px;visibility:hidden';document.body.append(a);
- let e=new BannerEngine(a);e.set({...c,dir:'still',autoSize:true,effect:'none'});e.pause(true);
- a.toBlob(blob=>{e.destroy();a.remove();if(!blob)return toast('Image unavailable in this browser');
- let link=document.createElement('a'),u=URL.createObjectURL(blob);link.href=u;link.download='LED-Banner.png';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);toast('PNG ready')},'image/png')
+function mountExport(){
+ const canvas=$('#pngPreview'),status=$('#pngStatus');
+ const copyButton=$('[data-act=copyImage]'),saveButton=$('[data-act=saveImage]');
+ copyButton.disabled=saveButton.disabled=true;
+ const unavailable='Image unavailable in this browser.';
+ let renderer;
+ try{
+  // Render at the original export size before fitting the preview to the sheet.
+  renderer=new BannerEngine(canvas);
+  renderer.set({...c,dir:'still',autoSize:true,effect:'none'});
+  canvas.toBlob(ready,'image/png');
+ }catch{status.textContent=unavailable}
+ finally{renderer?.destroy();canvas.removeAttribute('style')}
+ function ready(blob){
+  if(!blob){status.textContent=unavailable;return}
+  saveButton.disabled=false;
+  saveButton.onclick=()=>{
+   download(blob,'LED-Banner.png');
+   status.textContent='PNG download started.';
+  };
+  if(!navigator.clipboard?.write||!window.ClipboardItem||ClipboardItem.supports?.('image/png')===false){
+   status.textContent='This browser can’t copy images. Use Save Image.';
+   return;
+  }
+  status.textContent=canvas.width+' × '+canvas.height+' px';
+  copyButton.disabled=false;
+  // The PNG is ready before the tap so the clipboard write keeps user activation.
+  copyButton.onclick=async()=>{
+   try{
+    await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
+    status.textContent='Image copied to clipboard.';
+   }catch{status.textContent='Couldn’t copy the image. Try Save Image.'}
+  };
+ }
 }
 // Touch browsers can omit click on a fresh tap following a cancelled drag.
 // Commit a clean button press on pointerup, matching its native follow-up click only.
@@ -762,7 +799,7 @@ document.addEventListener('click',e=>{
  case 'swatch':changeColor(v);break;
  case 'swap':[c.fg,c.bg]=[c.bg,c.fg];[c.fg2,c.bg2]=[c.bg2,c.fg2];update();break;
  case 'reset':setDraft({...base,text:c.text},editingId);close();toast('Styling reset');break;
- case 'export':exportStill();break;
+ case 'export':if(!c.text.trim())return toast('Type a message first');open('export');break;
  }
 });
 const stage=$('#stage'),player=$('#player'),plane=$('#plane'),transport=$('#transport'),unlock=$('#unlock');
