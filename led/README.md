@@ -6,6 +6,10 @@ A lightweight, ad-free scrolling sign for your phone. Type a message and tap **S
 
 Open [LED Banner](https://apps.justhalf.page/led/) in your browser. You can use it immediately or add it to your phone.
 
+### Copy or save an image
+
+Open **Advanced → Export PNG** to preview the whole message as a still image. Choose **Copy Image** to paste it into another app or **Save Image** to download `LED-Banner.png`. You can still save the file if your browser blocks clipboard access.
+
 ### Keep the lights in place
 
 Choose **LED** or **Square**, then turn on **Advanced → LED & glow → Fixed grid**. The text moves in whole rows or columns as different lights turn on. Leave it off for smooth scrolling. You can hide the unlit dots or squares separately with **Show unlit LEDs**.
