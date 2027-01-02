@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=contain, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#101216">
+  <meta name="color-scheme" content="dark">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <title>Countdown</title>
+  <meta name="description" content="A fullscreen timer with rounds, rest breaks and English or Indonesian voice cues. Works offline.">
+  <meta property="og:title" content="Countdown">
+  <meta property="og:site_name" content="Useful Apps by justhalf">
+  <meta property="og:description" content="A fullscreen timer with rounds, rest breaks and English or Indonesian voice cues. Works offline.">
+  <meta property="og:url" content="https://apps.justhalf.page/countdown/">
+  <meta property="og:image" content="https://apps.justhalf.page/countdown/preview.png">
+  <meta property="og:image:alt" content="Countdown, a fullscreen timer for games and everyday use.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/countdown.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icons/180.png">
+  <link rel="stylesheet" href="./shell.css">
+  <link rel="stylesheet" href="./ui.css">
+
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <div id="bounds" aria-hidden="true"></div>
+  <div id="app">
+    <i id="start" aria-hidden="true"></i><i id="end" aria-hidden="true"></i>
+    <div id="plane">
+      <div id="safe">
+<div id="jhc2">
+  <div class="shell" role="group" aria-label="Countdown">
+    <section data-page="home" aria-label="Timer setup">
+      <div class="top">
+        <h1 class="name">
+          <svg viewBox="0 0 28 28" aria-hidden="true">
+            <path d="M11 2h6m-3 0v3m7.2 2.6 2.2-2.2"/>
+            <circle cx="14" cy="15.5" r="10.2"/>
+            <path class="solid" d="M14 8.5a7 7 0 0 1 6.1 10.5L14 15.5Z"/>
+          </svg>Countdown
+        </h1>
+        <button class="muter" type="button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 9h4l5-4v14l-5-4H3Z"/>
+            <path class="waves" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>
+            <path class="cross" d="m16 9.5 5 5m0-5-5 5"/>
+          </svg><span>Mute</span>
+        </button>
+        <button type="button" class="clear" id="settings" data-do="info" aria-label="Settings" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M10 2h4l.7 2.4 2.1 1.2 2.4-.6 2 3.5-1.8 1.8v3.4l1.8 1.8-2 3.5-2.4-.6-2.1 1.2L14 22h-4l-.7-2.4-2.1-1.2-2.4.6-2-3.5 1.8-1.8v-3.4L2.8 8.5l2-3.5 2.4.6 2.1-1.2Z"/>
+            <circle cx="12" cy="12" r="3.5"/>
+          </svg>
+        </button>
+      </div>
+      <button class="hero" type="button" data-do="time">
+        <span class="digits">0:10</span>
+        <span class="name note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15 16 3a2 2 0 0 1 3 0l2 2a2 2 0 0 1 0 3L9 20l-6 1Zm10-10 5 5"/></svg>Edit time &amp; presets</span>
+      </button>
+      <div class="set" role="group" aria-label="Duration">
+        <button type="button" data-time="10" aria-pressed="true">10 s</button>
+        <button type="button" data-time="30" aria-pressed="false">30 s</button>
+        <button type="button" data-time="60" aria-pressed="false">1 min</button>
+      </div>
+      <div class="config">
+        <div class="line">
+          <span class="name"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11V9a4 4 0 0 1 4-4h13m-3-3 3 3-3 3m4 5v2a4 4 0 0 1-4 4H4m3 3-3-3 3-3"/></svg>Rounds</span>
+          <div class="group">
+            <button type="button" class="step" data-do="minus" aria-label="Fewer rounds" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+            <output aria-label="Total rounds">1</output>
+            <button type="button" class="step" data-do="plus" aria-label="More rounds"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+          </div>
+        </div>
+        <div class="line" data-field="mode" hidden>
+          <span>Next round</span>
+          <div class="group" role="group" aria-label="Next round">
+            <button type="button" data-do="tap">On tap</button>
+            <button type="button" data-do="auto">Auto</button>
+          </div>
+        </div>
+        <button class="line" type="button" data-do="rest" hidden>
+          <span>Rest between rounds</span><span class="next value">None</span>
+        </button>
+        <div class="line">
+          <span class="name"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4.5c6-5 9 4 15-.5v10c-6 4.5-9-4.5-15 .5"/></svg>Start</span>
+          <div class="group" role="group" aria-label="Start timing">
+            <button type="button" data-do="now">Immediate</button>
+            <button type="button" data-do="ready">3–2–1–Go</button>
+          </div>
+        </div>
+        <button class="line" type="button" data-do="sound">
+          <span class="name"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4.5-8v12M12 3v18m4.5-14v10M21 9v6"/></svg>Sound</span>
+          <span class="next" data-field="summary"></span>
+        </button>
+      </div>
+      <div class="total" aria-live="polite"></div>
+      <button type="button" class="main" id="expand" disabled data-do="start">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="solid" d="M6 4.6a1.5 1.5 0 0 1 2.26-1.3l12.2 7.4a1.5 1.5 0 0 1 0 2.6l-12.2 7.4A1.5 1.5 0 0 1 6 19.4Z"/></svg>Start
+      </button>
+    </section>
+    <section data-page="edit" class="form" aria-labelledby="time-heading" hidden>
+      <div class="top">
+        <h2 id="time-heading" data-field="editTitle">Round duration</h2>
+        <button type="button" data-do="cancel">Cancel</button>
+      </div>
+      <div class="middle">
+        <div class="fields">
+          <label>Hours<input maxlength="2" inputmode="numeric" autocomplete="off" data-field="hours"></label>
+          <label>Minutes<input maxlength="2" inputmode="numeric" autocomplete="off" data-field="minutes"></label>
+          <label>Seconds<input maxlength="2" inputmode="numeric" autocomplete="off" data-field="seconds"></label>
+        </div>
+        <div class="set pick-grid" data-field="durationPresets" role="group" aria-label="Choose duration"></div>
+        <div class="set" data-field="restPresets" role="group" aria-label="Rest duration">
+          <button type="button" data-gap="0">None</button>
+          <button type="button" data-gap="5">5 s</button>
+          <button type="button" data-gap="10">10 s</button>
+          <button type="button" data-gap="30">30 s</button>
+        </div>
+        <div class="note" data-field="restNote"></div>
+        <div class="err" role="alert" hidden></div>
+      </div>
+      <button type="button" class="main" data-do="save">Set time</button>
+    </section>
+    <section data-page="sound" class="form" aria-labelledby="sound-heading" hidden>
+      <div class="top">
+        <h2 class="name" id="sound-heading">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4.5-8v12M12 3v18m4.5-14v10M21 9v6"/></svg>Sound
+        </h2>
+        <button type="button" data-do="done">Done</button>
+      </div>
+      <div class="middle">
+        <label class="line">Start cue
+          <span class="choice"><select data-sound="start">
+            <option value="off">Off</option><option value="beep" selected>Beep</option><option value="voice">Voice</option>
+          </select></span>
+        </label>
+        <label class="line">Tick every second
+          <span class="choice"><select data-sound="tick">
+            <option value="off">Off</option><option value="on">On</option>
+          </select></span>
+        </label>
+        <div class="reminder-row line">
+          <label class="reminder-select"><span>Reminders<small>Time remaining</small></span>
+            <span class="choice"><select data-sound="mark">
+              <option value="off">Off</option><option value="beep">Beep</option><option value="voice">Voice</option>
+            </select></span>
+          </label>
+          <div data-field="reminderBox" hidden>
+            <div class="reminder-grid" role="group" aria-label="Time remaining">
+              <button type="button" data-do="toggleAll">All</button>
+            </div>
+            <small data-field="reminderInfo" aria-live="polite"></small>
+          </div>
+        </div>
+        <label class="line">Final 10 seconds
+          <span class="choice"><select data-sound="last">
+            <option value="off">Off</option><option value="beep" selected>Beeps</option><option value="voice">Voice</option>
+          </select></span>
+        </label>
+        <label class="line">At zero
+          <span class="choice"><select data-sound="alarm">
+            <option value="off">Off</option><option value="beep" selected>Classic beeps</option>
+            <option value="blare">Blaring horn</option><option value="chirp">Chirps</option>
+            <option value="voice">Time’s up</option>
+          </select></span>
+        </label>
+        <label class="line" data-field="repeat">Final alarm
+          <span class="choice"><select data-sound="loop">
+            <option value="once">Once</option><option value="loop">Until dismissed</option>
+          </select></span>
+        </label>
+        <label class="line">Voice language
+          <span class="choice language"><select data-sound="language">
+            <option value="en">English</option><option value="id" lang="id">Bahasa Indonesia</option>
+          </select></span>
+        </label>
+        <div class="note" data-field="voicenote" aria-live="polite" hidden></div>
+      </div>
+      <div class="test-panel">
+        <div class="note" data-field="volume" hidden>Loud alarm. Start with low media volume.</div>
+        <div class="test-buttons">
+          <button type="button" data-do="testAlarm">Test alarm</button>
+          <button type="button" class="main" data-do="test">Test sound</button>
+        </div>
+      </div>
+    </section>
+    <section data-page="timer" class="show" aria-label="Timer" hidden>
+      <div class="top">
+        <button type="button" class="clear" data-do="back">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5-7 7 7 7M3 12h18"/></svg><span>Back</span>
+        </button>
+        <span data-field="counter" aria-live="polite"></span>
+        <button class="muter" type="button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 9h4l5-4v14l-5-4H3Z"/>
+            <path class="waves" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>
+            <path class="cross" d="m16 9.5 5 5m0-5-5 5"/>
+          </svg><span>Mute</span>
+        </button>
+      </div>
+      <div class="readout">
+        <div class="phase" aria-live="polite"></div>
+        <div class="number-box"><span class="huge" role="timer" aria-label="Time remaining"></span></div>
+        <div class="rail" aria-hidden="true"><div></div></div>
+      </div>
+      <div class="buttons">
+        <button type="button" data-do="pause">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="solid" d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>Pause
+        </button>
+        <button type="button" data-do="retry" hidden>Restart</button>
+        <button type="button" class="main" data-do="resume" hidden>Resume</button>
+        <button type="button" class="main" data-do="next" hidden>Next round</button>
+        <button type="button" class="main stop" data-do="dismiss" hidden>Dismiss alarm</button>
+        <button type="button" class="main" data-do="again" hidden>Start again</button>
+      </div>
+    </section>
+    <div class="note" data-field="notice" role="status" hidden></div>
+  </div>
+</div>
+      </div>
+    </div>
+  </div>
+  <dialog id="options" aria-labelledby="settings-title">
+    <div class="row">
+      <h2 id="settings-title">Settings</h2>
+      <button id="close" class="icon" aria-label="Close settings" autofocus>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="row">
+      <span id="ready" role="status">Preparing offline use…</span>
+      <span>v<span id="version">1.1.0</span></span>
+    </div>
+    <p id="notice" role="status" hidden></p>
+    <button id="apply" class="primary wide" hidden>Update &amp; reopen</button>
+    <button id="check" class="wide">Check for updates</button>
+    <details id="shortcut-settings">
+      <summary>Quick presets</summary>
+      <p>Choose which durations appear on the main screen. All durations are available when you edit the time.</p>
+      <div id="shortcuts" role="group" aria-label="Quick presets"></div>
+    </details>
+    <section id="display-options">
+      <h3>While timing</h3>
+      <label class="row">Keep screen awake
+        <select id="awake"><option value="on">On</option><option value="off">Off</option></select>
+      </label>
+      <p id="wake-note">Keep Countdown visible. Locking your phone or switching apps may silence the alarm.</p>
+    </section>
+    <section>
+      <h3>Full screen</h3>
+      <label class="row">Layout
+        <select id="orientation">
+          <option value="auto">Auto</option>
+          <option value="landscape">Landscape</option>
+          <option value="portrait">Portrait</option>
+        </select>
+      </label>
+      <label class="row">Camera edge
+        <select id="edge">
+          <option value="auto">Automatic</option>
+          <option value="top">Top</option><option value="right">Right</option>
+          <option value="bottom">Bottom</option><option value="left">Left</option>
+        </select>
+      </label>
+      <label id="minimum" class="row" hidden>Minimum gap (px)
+        <input id="depth" type="number" min="0" max="96" value="32" inputmode="numeric">
+      </label>
+      <p>If the camera covers a control, choose its edge with the phone upright. The gap follows rotation.</p>
+    </section>
+    <details>
+      <summary>How to use Countdown</summary>
+      <p>Choose a preset or tap the time to edit it. Press Start when ready. Back ends the session.</p>
+      <p>Auto starts each new round after the rest. The last three seconds of rest double as the count-in. On tap waits for you at zero.</p>
+      <p>Set each sound independently. Start cues take priority over the first tick or number. Choose Beep or Voice under Reminders, then select the times remaining. Each reminder sounds once per round when you reach it from above.</p>
+      <p>Test alarm plays the end sound once. Test sound also samples selected start, tick, reminder and countdown cues. Only the final alarm can repeat. Mute or Dismiss alarm stops it.</p>
+      <p>Your settings stay in this browser. Reopening always waits for Start.</p>
+    </details>
+    <details id="install">
+      <summary>Install on this phone</summary>
+      <p><strong>Android</strong> · In Chrome, open the menu and choose Install app or Add to Home screen.</p>
+      <p><strong>iPhone</strong> · In Safari, tap Share → Add to Home Screen. Turn on Open as Web App if offered.</p>
+      <p>Open the installed app online and check for “Ready offline” here before disconnecting.</p>
+    </details>
+    <div class="brand"><img src="./justhalf.svg" alt="justhalf" width="86" height="24"></div>
+  </dialog>
+  <noscript>Enable JavaScript to use this app.</noscript>
+</body>
+</html>

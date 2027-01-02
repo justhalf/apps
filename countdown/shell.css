@@ -1,0 +1,109 @@
+* { box-sizing: border-box; }
+:root {
+  color-scheme: dark;
+  --blue: #69ebc9;
+  --ink: #f7f8fa;
+  --soft: #b9bdc6;
+  --line: #30333a;
+  --page: #101216;
+  --panel: #1b1c20;
+  --display: #0d1117;
+  --gutter: clamp(16px, 5vw, 26px);
+  font: 1rem/1.45 system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--page);
+}
+body { margin: 0; overflow: hidden; }
+[hidden], #app:not(.full) .immersive, #app.full .normal { display: none !important; }
+button, select, input {
+  color: inherit;
+  background: #22242a;
+  border: 1px solid #373a42;
+  border-radius: 14px;
+  font: inherit;
+  min-height: 48px;
+  min-width: 0;
+  padding: 0 14px;
+}
+button, select, summary {
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 600;
+}
+button:disabled { opacity: .54; cursor: default; }
+button:active:not(:disabled) { filter: brightness(1.24); }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.pointer-input button:focus-visible { outline-style: none; }
+.primary { background: var(--blue); color: #09161e; border-color: transparent; }
+.icon { background: transparent; border: 0; padding: 0 10px; min-width: 46px; }
+.wide { width: 100%; margin-top: .75rem; }
+svg { display: block; width: 22px; height: 22px; fill: none; stroke: currentColor;
+  stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+@media (hover: hover) {
+  button:not(:disabled):hover { border-color: var(--blue); }
+  .icon:hover, summary:hover { color: var(--blue); }
+}
+
+/* Measure the small viewport independently of the screen being resized. */
+#bounds, #start, #end { position: fixed; top: 0; left: 0; visibility: hidden; pointer-events: none; }
+#bounds {
+  width: 100%; height: 100vh; height: 100svh;
+  padding: max(env(safe-area-inset-top, 0px), env(safe-area-max-inset-top, 0px))
+           max(env(safe-area-inset-right, 0px), env(safe-area-max-inset-right, 0px))
+           max(env(safe-area-inset-bottom, 0px), env(safe-area-max-inset-bottom, 0px))
+           max(env(safe-area-inset-left, 0px), env(safe-area-max-inset-left, 0px));
+}
+/* Distinct probes catch opposite-edge flips with unchanged dimensions. */
+#start { width: env(safe-area-inset-left, 0px); height: env(safe-area-inset-top, 0px); }
+#end { width: env(safe-area-inset-right, 0px); height: env(safe-area-inset-bottom, 0px); }
+#app { position: fixed; inset: 0; overflow: hidden; background: var(--page); }
+#app.full { background: var(--display); }
+#plane { position: absolute; inset: 0; transform-origin: 0 0; }
+#safe {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  container-type: size;
+}
+h1, h2, h3, p { margin: 0; }
+h2 { font-size: 1.3rem; letter-spacing: -.03em; }
+h3 { font-size: 1rem; margin-bottom: .4rem; }
+#expand, #settings { position: relative; }
+#settings.alert::after { content: ""; position: absolute; right: 5px; top: 6px;
+  width: 9px; height: 9px; border-radius: 50%; background: var(--blue); }
+dialog {
+  width: min(25rem, 100% - 28px - var(--sides, 0px)); max-height: calc(100% - 28px);
+  max-height: min(100dvh - 28px, var(--room, 100dvh) - 28px);
+  color: var(--ink); background: var(--panel); padding: 18px 20px 20px;
+  border: 1px solid #373a42; border-radius: 20px; overscroll-behavior: contain;
+}
+dialog::backdrop { background: #02050aac; }
+.row, .pair { display: flex; align-items: center; gap: .6rem; justify-content: space-between; }
+.pair { margin-top: 1.3rem; }
+.pair > * { flex: 1; }
+#close { margin-right: -10px; }
+#ready { font-weight: 600; }
+#ready.ok { color: #7bd9b0; }
+#ready + span { color: var(--soft); font-variant-numeric: tabular-nums; }
+dialog p, #memory { font-size: .9rem; color: var(--soft); margin-top: .7rem; }
+dialog section, dialog details { border-top: 1px solid var(--line); padding-top: .9rem; margin-top: 1rem; }
+dialog label { padding: .22rem 0; }
+dialog label > :is(select, input) { width: 50%; min-height: 44px; padding: 0 9px; }
+summary { min-height: 44px; line-height: 2.65; font-weight: 600; }
+summary::marker { color: var(--blue); }
+noscript { position: fixed; inset: 0; padding: 2rem; background: var(--page); }
+@media (forced-colors: active) { button { border: 1px solid ButtonText; } }
+.brand {display:flex; justify-content:center; margin-top:18px} #wake-note + h3 {margin-top:14px} #settings:focus-visible {outline-offset:-5px}

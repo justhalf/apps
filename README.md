@@ -2,7 +2,7 @@
 
 Lightweight, ad-free tools for your phone by **justhalf**. No account or installation required.
 
-[Browse Useful Apps](https://apps.justhalf.page/) · [Open LED Banner](https://apps.justhalf.page/led/)
+[Browse Useful Apps](https://apps.justhalf.page/) · [Open LED Banner](https://apps.justhalf.page/led/) · [Open Countdown](https://apps.justhalf.page/countdown/)
 
 ## LED Banner
 
@@ -24,3 +24,11 @@ For a timed sequence, open **Saved → Playlist** and set how long each message 
 Open LED Banner while online, tap **Settings** and wait for **Ready offline**. You can then reopen it without a connection.
 
 Your browser saves banners and playlists on this device. Before switching phones or clearing browser data, go to **Settings → Backup & restore → Export backup**.
+
+## Countdown
+
+Choose a preset or tap the time to set your own. Tap **Start** to show the timer in fullscreen. For team games, set the number of rounds and choose **On tap** or **Auto** with a rest between rounds.
+
+Open **Sound** to set reminders, the final ten seconds and the alarm. Choose beeps or voice cues in English or Bahasa Indonesia. Start with low media volume when testing the horn or chirps.
+
+Open **Settings** while online and wait for **Ready offline** to use both languages and all alarms without a connection. Keep the timer visible while it runs. Locking your phone or switching apps may silence the alarm.
