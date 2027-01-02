@@ -31,4 +31,6 @@ Choose a preset or tap the time to set your own. Tap **Start** to show the timer
 
 Open **Sound** to set reminders, the final ten seconds and the alarm. Choose beeps or voice cues in English or Bahasa Indonesia. Start with low media volume when testing the horn or chirps.
 
+To install, tap **Settings → Install Countdown**. If the browser has no install prompt, the button shows the steps for your device.
+
 Open **Settings** while online and wait for **Ready offline** to use both languages and all alarms without a connection. Keep the timer visible while it runs. Locking your phone or switching apps may silence the alarm.
