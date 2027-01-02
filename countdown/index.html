@@ -230,10 +230,23 @@
     </div>
     <div class="row">
       <span id="ready" role="status">Preparing offline use…</span>
-      <span>v<span id="version">1.1.0</span></span>
+      <span>v<span id="version">1.1.1</span></span>
     </div>
     <p id="notice" role="status" hidden></p>
     <button id="apply" class="primary wide" hidden>Update &amp; reopen</button>
+    <div id="install" hidden>
+      <button type="button" id="install-app" class="primary wide" aria-expanded="false" aria-controls="install-help">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg>
+        Install Countdown
+      </button>
+      <p id="install-status" role="status" hidden></p>
+      <div id="install-help" hidden>
+        <p><strong>Android</strong> · Open Chrome’s ⋮ menu. Choose <strong>Install app</strong>, <strong>Install and create shortcut → Install</strong> or <strong>Add to Home screen → Install app</strong>.</p>
+        <p><strong>iPhone</strong> · In Safari, tap <strong>Share → Add to Home Screen</strong>. Turn on <strong>Open as Web App</strong> if offered, then tap <strong>Add</strong>.</p>
+        <p><strong>Desktop</strong> · Look for the install icon in the address bar or Install in your browser menu.</p>
+        <p>Open the installed app online once. Check for “Ready offline” here before disconnecting.</p>
+      </div>
+    </div>
     <button id="check" class="wide">Check for updates</button>
     <details id="shortcut-settings">
       <summary>Quick presets</summary>
@@ -275,12 +288,6 @@
       <p>Set each sound independently. Start cues take priority over the first tick or number. Choose Beep or Voice under Reminders, then select the times remaining. Each reminder sounds once per round when you reach it from above.</p>
       <p>Test alarm plays the end sound once. Test sound also samples selected start, tick, reminder and countdown cues. Only the final alarm can repeat. Mute or Dismiss alarm stops it.</p>
       <p>Your settings stay in this browser. Reopening always waits for Start.</p>
-    </details>
-    <details id="install">
-      <summary>Install on this phone</summary>
-      <p><strong>Android</strong> · In Chrome, open the menu and choose Install app or Add to Home screen.</p>
-      <p><strong>iPhone</strong> · In Safari, tap Share → Add to Home Screen. Turn on Open as Web App if offered.</p>
-      <p>Open the installed app online and check for “Ready offline” here before disconnecting.</p>
     </details>
     <div class="brand"><img src="./justhalf.svg" alt="justhalf" width="86" height="24"></div>
   </dialog>

@@ -1,5 +1,6 @@
 import {displayBox, normalBox} from './geometry.js';
 import {firstTaps} from './taps.js';
+import {prepareInstall} from './install.js';
 import {prepareOffline} from './offline.js';
 
 const get = id => document.getElementById(id);
@@ -18,8 +19,7 @@ let saved, timer, finish;
 firstTaps(document);
 get('settings').onclick = () => options.showModal();
 get('close').onclick = () => options.close();
-get('install').hidden = navigator.standalone === true ||
-  ['standalone', 'fullscreen', 'minimal-ui'].some(mode => matchMedia('(display-mode: ' + mode + ')').matches);
+prepareInstall(window, navigator, get);
 
 function preferences() {
   return {orientation: get('orientation').value, edge: get('edge').value,
